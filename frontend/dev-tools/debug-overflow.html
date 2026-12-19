@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>debug</title></head>
+<body>
+<iframe id="f" style="width:390px;height:1200px;border:0"></iframe>
+<pre id="out">loading</pre>
+<script>
+const f = document.getElementById('f');
+const target = '/qr/the-garden-table/T08?preview=1';
+f.src = target;
+f.onload = () => {
+  setTimeout(() => {
+    const d = f.contentDocument;
+    const w = f.contentWindow;
+    const vw = w.innerWidth;
+    const sw = d.documentElement.scrollWidth;
+    const bw = d.body.scrollWidth;
+    const offenders = [];
+    d.querySelectorAll('*').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.right > vw + 1 || r.left < -1) {
+        const cs = w.getComputedStyle(el);
+        offenders.push({
+          tag: el.tagName.toLowerCase(),
+          cls: (el.className && String(el.className).slice(0, 90)) || '',
+          left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width),
+          pos: cs.position, overflowX: cs.overflowX,
+        });
+      }
+    });
+    document.getElementById('out').textContent = JSON.stringify({ vw, sw, bw, offenders: offenders.slice(0, 40) }, null, 1);
+  }, 1800);
+};
+</script>
+</body>
+</html>

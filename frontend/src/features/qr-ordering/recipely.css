@@ -1,0 +1,172 @@
+/* Recipely design system tokens & layout helpers (Figma: XHUWr3klnESIkcSaB3ZeSK) */
+
+.qt-app.qt-app,
+.qt-app.qt-app[data-theme="dark"],
+.customer-live {
+  --qt-bg: 255 255 255;
+  --qt-surface: 255 255 255;
+  --qt-surface-2: 241 245 245;
+  --qt-soft: 241 245 245;
+  --qt-primary: 4 38 40;
+  --qt-primary-fg: 255 255 255;
+  --qt-primary-hover: 13 61 64;
+  --qt-accent: 112 185 190;
+  --qt-ink: 10 37 51;
+  --qt-muted: 151 162 176;
+  --qt-line: 230 235 242;
+  --qt-success: 47 125 79;
+  --qt-danger: 214 69 80;
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  color: #0a2533;
+  background: #f2f6f6;
+}
+
+.qt-app .qt-display,
+.qt-app .font-editorial,
+.customer-live .qt-display {
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  font-style: normal;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.qt-app .qt-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  color: #97a2b0;
+}
+
+.qt-app .qt-btn {
+  border-radius: 16px;
+  min-height: 50px;
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+
+.qt-app .qt-btn-primary {
+  background: #042628;
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(4, 38, 40, 0.16);
+}
+
+.qt-app .qt-btn-primary:hover:not(:disabled) {
+  background: #0d3d40;
+}
+
+.qt-app .qt-btn-outline {
+  background: #f1f5f5;
+  color: #0a2533;
+  border-color: transparent;
+}
+
+.qt-app .qt-btn-outline:hover:not(:disabled) {
+  background: #e6ebf2;
+}
+
+.qt-app button,
+.qt-app a,
+.customer-live button,
+.customer-live a {
+  touch-action: manipulation;
+}
+
+.recipely-rail,
+.recipely-chips-bar,
+.qt-scroll-x {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.recipely-rail::-webkit-scrollbar,
+.recipely-chips-bar::-webkit-scrollbar,
+.qt-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+.recipely-rail {
+  gap: 14px;
+  padding: 10px 0 14px;
+}
+
+.recipely-feature {
+  width: 264px;
+  height: 172px;
+  flex: 0 0 264px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  scroll-snap-align: start;
+  background: #70b9be;
+  box-shadow: 0 6px 20px rgba(112, 185, 190, 0.25);
+}
+
+.recipely-feature img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recipely-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 37, 51, 0.05) 0%, rgba(4, 38, 40, 0.78) 100%);
+}
+
+.recipely-card {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(6, 51, 54, 0.08);
+  border: 0;
+}
+
+.recipely-input {
+  width: 100%;
+  border-radius: 16px;
+  border: 1.5px solid #e6ebf2;
+  background: #ffffff;
+  color: #0a2533;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 13px 16px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.recipely-input::placeholder {
+  color: #97a2b0;
+}
+
+.recipely-input:focus {
+  outline: none;
+  border-color: #70b9be;
+  box-shadow: 0 0 0 4px rgba(112, 185, 190, 0.16);
+}
+
+.qt-app .qt-photo {
+  filter: none !important;
+}
+
+.qt-app main input,
+.qt-app main textarea,
+.qt-app main select {
+  border-radius: 16px;
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipely-rail,
+  .recipely-chips-bar,
+  .qt-scroll-x {
+    scroll-snap-type: none;
+  }
+}

@@ -1,0 +1,606 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-surface font-sans text-ink-900 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-ink-900;
+  }
+
+  :focus-visible {
+    outline: 2px solid #e85d04;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- status chips ---------- */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide;
+  }
+  .chip-red {
+    @apply chip bg-coral-100 text-coral-600;
+  }
+  .chip-green {
+    @apply chip bg-mint-100 text-mint-700;
+  }
+  .chip-blue {
+    @apply chip bg-blue-50 text-blue-700;
+  }
+  .chip-purple {
+    @apply chip bg-violet-50 text-violet-700;
+  }
+  .chip-amber {
+    @apply chip bg-amber-50 text-amber-700;
+  }
+  .chip-orange {
+    @apply chip bg-brand-100 text-brand-800;
+  }
+  .chip-neutral {
+    @apply chip bg-cream-200 text-ink-500;
+  }
+
+  /* ---------- surfaces ---------- */
+  .card {
+    @apply rounded-3xl border border-line/80 bg-white shadow-card;
+  }
+  .card-soft {
+    @apply rounded-3xl bg-white/70 ring-1 ring-line/70;
+  }
+  .gradient-warm {
+    background-image: linear-gradient(135deg, #ff9a57 0%, #fb7185 55%, #f4657a 100%);
+  }
+  .gradient-ink {
+    background-image: linear-gradient(150deg, #2c221b 0%, #171210 100%);
+  }
+
+  /* ---------- typography roles ---------- */
+  .eyebrow {
+    @apply text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink-400;
+  }
+  .page-title {
+    @apply text-[26px] font-extrabold leading-tight tracking-[-0.02em] md:text-[32px];
+  }
+  .section-title {
+    @apply text-lg font-extrabold tracking-[-0.01em];
+  }
+  .muted {
+    @apply text-sm text-ink-500;
+  }
+  .num {
+    @apply font-extrabold tracking-[-0.03em] tabular-nums;
+  }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn gradient-warm text-white shadow-[0_10px_24px_-12px_rgba(244,101,122,0.75)] hover:brightness-[1.04] active:brightness-95;
+  }
+  .btn-dark {
+    @apply btn bg-ink-900 text-white hover:bg-ink-800;
+  }
+  .btn-outline {
+    @apply btn border border-line bg-white text-ink-900 hover:border-ink-300 hover:bg-cream-50;
+  }
+  .btn-ghost {
+    @apply btn text-ink-700 hover:bg-cream-200;
+  }
+  .btn-danger {
+    @apply btn bg-coral-600 text-white hover:bg-coral-500;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  /* ---------- inputs ---------- */
+  .input {
+    @apply w-full rounded-2xl border border-line bg-cream-50 px-4 py-3 text-sm font-medium text-ink-900 placeholder:font-medium placeholder:text-ink-400 transition focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100;
+  }
+  .field-label {
+    @apply text-[13px] font-bold text-ink-800;
+  }
+
+  /* ---------- navigation ---------- */
+  .nav-link {
+    @apply flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-cream-100 hover:text-ink-900;
+  }
+  .nav-link-active {
+    @apply bg-brand-50 text-brand-800 hover:bg-brand-50 hover:text-brand-800;
+  }
+  .nav-group-label {
+    @apply px-3.5 pb-2 pt-5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-ink-400;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* thin, warm scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #ddd2c6 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: #ddd2c6;
+}
+
+/* ==========================================================================
+   QR ordering experience — "Burgundy & Porcelain"
+   Scoped tokens so the staff/owner UI keeps its own visual language.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-500-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-600-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-700-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/manrope-variable.woff2") format("woff2");
+}
+
+.qt-app {
+  --qt-bg: 250 245 241;
+  --qt-surface: 255 255 255;
+  --qt-surface-2: 244 236 229;
+  --qt-soft: 248 240 233;
+  --qt-primary: 109 31 53;
+  --qt-primary-fg: 255 252 249;
+  --qt-primary-hover: 86 22 39;
+  --qt-accent: 187 128 82;
+  --qt-ink: 43 23 31;
+  --qt-muted: 111 86 92;
+  --qt-line: 223 210 201;
+  --qt-success: 47 107 79;
+  --qt-danger: 158 55 55;
+  color-scheme: light;
+  min-height: 100%;
+  overflow-x: clip;
+  background-color: rgb(var(--qt-bg));
+  color: rgb(var(--qt-ink));
+  font-family: "Manrope", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.qt-app[data-theme="dark"] {
+  --qt-bg: 30 17 22;
+  --qt-surface: 43 23 31;
+  --qt-surface-2: 56 34 43;
+  --qt-soft: 49 28 37;
+  --qt-primary: 213 163 109;
+  --qt-primary-fg: 30 17 22;
+  --qt-primary-hover: 227 183 127;
+  --qt-accent: 213 163 109;
+  --qt-ink: 246 237 231;
+  --qt-muted: 189 167 170;
+  --qt-line: 82 55 66;
+  --qt-success: 143 197 162;
+  --qt-danger: 231 143 143;
+  color-scheme: dark;
+}
+
+.qt-app ::selection {
+  background: rgb(var(--qt-accent) / 0.28);
+  color: rgb(var(--qt-ink));
+}
+
+.qt-app :focus-visible {
+  outline: 2px solid rgb(var(--qt-accent));
+  outline-offset: 3px;
+}
+
+.qt-app img {
+  max-width: 100%;
+}
+
+.qt-app[data-theme="dark"] .qt-photo {
+  filter: brightness(0.88) saturate(1.03);
+}
+
+.qt-display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+  font-variant-ligatures: common-ligatures;
+}
+
+.qt-italic {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.qt-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(var(--qt-muted));
+}
+
+.qt-eyebrow-accent {
+  color: rgb(var(--qt-accent));
+}
+
+.qt-smallcaps {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.qt-money {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+
+.qt-rule {
+  height: 1px;
+  width: 100%;
+  background: rgb(var(--qt-line));
+}
+
+.qt-card {
+  background: rgb(var(--qt-surface));
+  border: 1px solid rgb(var(--qt-line) / 0.85);
+  border-radius: 3px;
+}
+
+.qt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0 1.3rem;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+    transform 160ms ease, box-shadow 160ms ease;
+  cursor: pointer;
+}
+.qt-btn:active {
+  transform: translateY(1px);
+}
+.qt-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.qt-btn-primary {
+  background: rgb(var(--qt-primary));
+  color: rgb(var(--qt-primary-fg));
+  box-shadow: 0 12px 26px -18px rgb(var(--qt-primary) / 0.9);
+}
+.qt-btn-primary:hover:not(:disabled) {
+  background: rgb(var(--qt-primary-hover));
+}
+.qt-btn-outline {
+  border-color: rgb(var(--qt-line));
+  color: rgb(var(--qt-ink));
+  background: transparent;
+}
+.qt-btn-outline:hover:not(:disabled) {
+  background: rgb(var(--qt-soft));
+  border-color: rgb(var(--qt-accent) / 0.55);
+}
+.qt-btn-ghost {
+  color: rgb(var(--qt-ink));
+  background: transparent;
+  min-height: 44px;
+  padding: 0 0.65rem;
+  letter-spacing: 0.08em;
+}
+.qt-btn-ghost:hover:not(:disabled) {
+  background: rgb(var(--qt-soft));
+}
+.qt-btn-sm {
+  min-height: 44px;
+  padding: 0 0.95rem;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.qt-btn-block {
+  width: 100%;
+}
+
+.qt-field {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 2px;
+  border: 1px solid rgb(var(--qt-line));
+  background: rgb(var(--qt-surface));
+  padding: 0.75rem 0.9rem;
+  font-size: 14px;
+  color: rgb(var(--qt-ink));
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.qt-field::placeholder {
+  color: rgb(var(--qt-muted) / 0.85);
+}
+.qt-field:focus {
+  outline: none;
+  border-color: rgb(var(--qt-accent));
+  box-shadow: 0 0 0 3px rgb(var(--qt-accent) / 0.16);
+}
+
+.qt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--qt-line));
+  background: transparent;
+  color: rgb(var(--qt-muted));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transition: all 150ms ease;
+  cursor: pointer;
+}
+.qt-chip:hover {
+  color: rgb(var(--qt-ink));
+  border-color: rgb(var(--qt-accent) / 0.5);
+}
+.qt-chip[data-active="true"] {
+  background: rgb(var(--qt-primary));
+  border-color: rgb(var(--qt-primary));
+  color: rgb(var(--qt-primary-fg));
+}
+
+.qt-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  color: rgb(var(--qt-ink));
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  cursor: pointer;
+}
+.qt-iconbtn:hover {
+  background: rgb(var(--qt-soft));
+  border-color: rgb(var(--qt-line));
+}
+
+.qt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--qt-ink));
+  border-bottom: 1px solid rgb(var(--qt-accent));
+  padding-bottom: 3px;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.qt-link:hover {
+  color: rgb(var(--qt-accent));
+}
+
+.qt-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--qt-muted));
+}
+
+.qt-scroll-x {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.qt-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+.qt-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* editorial paper grain, extremely subtle */
+.qt-paper {
+  background-image:
+    radial-gradient(rgb(var(--qt-ink) / 0.035) 0.5px, transparent 0.5px),
+    radial-gradient(rgb(var(--qt-ink) / 0.02) 0.5px, transparent 0.5px);
+  background-size: 7px 7px, 11px 11px;
+  background-position: 0 0, 3px 4px;
+}
+
+/* motion */
+@keyframes qt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes qt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes qt-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes qt-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes qt-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+.qt-rise {
+  animation: qt-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.qt-fade {
+  animation: qt-fade 180ms ease both;
+}
+.qt-sheet {
+  animation: qt-sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.qt-toast {
+  animation: qt-toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.qt-live-dot {
+  animation: qt-pulse 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qt-rise,
+  .qt-fade,
+  .qt-sheet,
+  .qt-toast,
+  .qt-live-dot {
+    animation: none !important;
+  }
+}
+
+/* dialogue backdrop */
+.qt-backdrop {
+  background: rgb(22 11 16 / 0.58);
+  backdrop-filter: blur(3px);
+}
+.qt-app[data-theme="dark"] .qt-backdrop {
+  background: rgb(8 4 6 / 0.72);
+}
+
+/* avoid iOS input zoom */
+@media (max-width: 480px) {
+  .qt-field,
+  .qt-app input,
+  .qt-app textarea,
+  .qt-app select {
+    font-size: 16px;
+  }
+}
