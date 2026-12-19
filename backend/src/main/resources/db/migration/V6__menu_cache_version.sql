@@ -1,0 +1,1 @@
+ALTER TABLE restaurant ADD COLUMN menu_version BIGINT NOT NULL DEFAULT 0;

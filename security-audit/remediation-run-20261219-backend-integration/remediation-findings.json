@@ -1,0 +1,113 @@
+{
+  "status": "IN PROGRESS",
+  "backend_handoff_gate": "PARTIAL",
+  "frontend_integration_gate": "FAIL",
+  "production_readiness": "NOT CERTIFIED",
+  "findings": [
+    {
+      "id": "SEC-001",
+      "original_severity": "High",
+      "original_status": "CONFIRMED",
+      "final_status": "PARTIALLY FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-002",
+      "original_severity": "High",
+      "original_status": "CONFIRMED",
+      "final_status": "PARTIALLY FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-003",
+      "original_severity": "High",
+      "original_status": "CONFIRMED",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-004",
+      "original_severity": "High",
+      "original_status": "CONFIRMED",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-005",
+      "original_severity": "High",
+      "original_status": "CONFIRMED",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-006",
+      "original_severity": "High",
+      "original_status": "CONFIRMED",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-007",
+      "original_severity": "High",
+      "original_status": "CONFIRMED",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-010",
+      "original_severity": "High",
+      "original_status": "LIKELY",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-021",
+      "original_severity": "Medium",
+      "original_status": "CONFIRMED",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-022",
+      "original_severity": "Medium",
+      "original_status": "CONFIRMED",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-029",
+      "original_severity": "Medium",
+      "original_status": "LIKELY",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-037",
+      "original_severity": "Medium",
+      "original_status": "POTENTIAL",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-038",
+      "original_severity": "Medium",
+      "original_status": "POTENTIAL",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-039",
+      "original_severity": "Medium",
+      "original_status": "POTENTIAL",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    },
+    {
+      "id": "SEC-054",
+      "original_severity": "Low",
+      "original_status": "LIKELY",
+      "final_status": "NOT FIXED",
+      "original_poc_retest": "NOT RUN"
+    }
+  ]
+}
