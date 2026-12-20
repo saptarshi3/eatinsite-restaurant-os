@@ -1,0 +1,22 @@
+[
+  {
+    "id": "SEC-001-LIVE-NONDEV",
+    "status": "PASS",
+    "detail": "oldSid!=newSid=True replayOld=401 oldCodeJoin=400 newCodeJoin=200"
+  },
+  {
+    "id": "SEC-003-LOCALE-AND-ITEMID",
+    "status": "PASS",
+    "detail": "20_locales_all_200=True badItemStatuses=[404, 404] locKeys=1 sugKeys=1 locTTL=21598s sugTTL=58s"
+  },
+  {
+    "id": "SEC-004-NONDEV-FLOODS",
+    "status": "PASS",
+    "detail": "otp_35_reqs_400=30 otp_429=5 reg_12_reqs_429=2 reg_statuses=[400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 429, 429]"
+  },
+  {
+    "id": "SEC-005-NONDEV-OWNERSHIP",
+    "status": "PASS",
+    "detail": "hold=201 cancelA2=404 confirmA2=404 cancelB1=404 cancelRO=403 confirmA1=200 cancelA1=200"
+  }
+]

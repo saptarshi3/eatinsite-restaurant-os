@@ -104,11 +104,25 @@ class PhaseTwoIT {
   assertThat(reports.read(f.owner(),"sales",null,null,50,0).rows()).hasSize(1);assertThat(reports.read(f.owner(),"reconciliation",null,null,50,0).rows()).hasSize(2);assertThat(reports.read(f.owner(),"waiters",null,null,50,0).rows()).hasSize(1);assertThat(reports.read(f.owner(),"items",null,null,50,0).rows()).hasSize(1);assertThatThrownBy(()->reports.read(f.owner(),"sales",LocalDate.of(2020,1,1),LocalDate.of(2026,1,1),50,0)).isInstanceOf(AppException.class);
   var outsider=new AuthUser(UUID.randomUUID(),UUID.randomUUID(),Role.OWNER);assertThatThrownBy(()->billing.staff(outsider,bill.id())).isInstanceOf(AppException.class);
  }
- @Test void runtimeRoleCanLockPayerAndSettleWithoutAdministrativePrivileges(){
+ @Test void runtimeRoleCanLockPayerAndSettleWithoutAdministrativePrivileges() throws Exception {
   var f=fixture();order(f);var bill=billing.request(f.guest());
   var shares=splits.allocate(f.owner(),bill.id(),"AMOUNT",List.of(new com.infinitycorp.resto.billing.service.SplitService.Payer("A",10500L,null),new com.infinitycorp.resto.billing.service.SplitService.Payer("B",10500L,null)));
   var tx=new org.springframework.transaction.support.TransactionTemplate(transactions);
-  tx.execute(status->{db.execute("SET LOCAL ROLE resto_runtime");var checkout=online.startShare(f.guest(),null,shares.getFirst().id());byte[] raw=gateway.simulate(checkout.gatewayOrderId(),true);online.webhook(raw,gateway.sign(raw));billing.recordAllocated(f.cashier(),bill.id(),UUID.randomUUID().toString(),new BillingDtos.Manual(BillingDtos.Method.CASH,10500L,null),shares.get(1).id());return null;});
+  // Production runtime role must remain denied from dev_gateway_order, while still able to lock bill_share and settle manual payments.
+  assertThatThrownBy(()->tx.execute(status->{db.execute("SET LOCAL ROLE resto_runtime");return online.startShare(f.guest(),null,shares.getFirst().id());}))
+   .isInstanceOf(org.springframework.dao.DataAccessException.class)
+   .hasRootCauseMessage("ERROR: permission denied for table dev_gateway_order");
+  var prod=fixture();order(prod);var prodBill=billing.request(prod.guest());
+  var prodShares=splits.allocate(prod.owner(),prodBill.id(),"AMOUNT",List.of(new com.infinitycorp.resto.billing.service.SplitService.Payer("A",10500L,null),new com.infinitycorp.resto.billing.service.SplitService.Payer("B",10500L,null)));
+  tx.execute(status->{db.execute("SET LOCAL ROLE resto_runtime");db.queryForObject("SELECT id FROM bill_share WHERE id=? FOR UPDATE",UUID.class,prodShares.getFirst().id());billing.recordAllocated(prod.cashier(),prodBill.id(),UUID.randomUUID().toString(),new BillingDtos.Manual(BillingDtos.Method.CASH,10500L,null),prodShares.getFirst().id());billing.recordAllocated(prod.cashier(),prodBill.id(),UUID.randomUUID().toString(),new BillingDtos.Manual(BillingDtos.Method.CARD,10500L,null),prodShares.get(1).id());return null;});
+  assertThat(billing.staff(prod.owner(),prodBill.id()).status()).isEqualTo("PAID");
+  // Development/test payment simulation uses the dedicated resto_dev_runtime role provisioned by backend/ops/dev-runtime-role.sql.
+  String devRoleSql=java.nio.file.Files.readString(java.nio.file.Path.of("ops","dev-runtime-role.sql"));
+  db.execute(devRoleSql);
+  tx.execute(status->{db.execute("SET LOCAL ROLE resto_dev_runtime");var checkout=online.startShare(f.guest(),null,shares.getFirst().id());byte[] raw=gateway.simulate(checkout.gatewayOrderId(),true);online.webhook(raw,gateway.sign(raw));billing.recordAllocated(f.cashier(),bill.id(),UUID.randomUUID().toString(),new BillingDtos.Manual(BillingDtos.Method.CASH,10500L,null),shares.get(1).id());return null;});
+  for(String forbidden:List.of("DELETE FROM dev_gateway_order WHERE false","DELETE FROM bill WHERE false","DELETE FROM payment WHERE false","CREATE TABLE public.forbidden_dev_ddl(id int)","CREATE ROLE forbidden_dev_role")){
+   assertThatThrownBy(()->tx.executeWithoutResult(s->{db.execute("SET LOCAL ROLE resto_dev_runtime");db.execute(forbidden);})).isInstanceOf(org.springframework.dao.DataAccessException.class);
+  }
   assertThat(billing.staff(f.owner(),bill.id()).status()).isEqualTo("PAID");
  }
  @Test void lateCaptureIsQuarantinedAndRefundableWithoutChangingInvoice(){

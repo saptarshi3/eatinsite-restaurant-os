@@ -1,0 +1,429 @@
+{
+  "assessment_date": "2026-12-20",
+  "repository": "C:\\Users\\sapta\\Desktop\\infinitycorp",
+  "branch": "main",
+  "commit": "db4cd9a066b0ec2a9d29b34af0613cc1a54a904d",
+  "overall_backend_gate": "PASS",
+  "gate_a_database_and_maven": "PASS",
+  "gate_b_five_original_findings": "PASS",
+  "gate_c_minimum_backend_remediation": "PASS",
+  "production_readiness_note": "Minimum backend remediation gate passed. Frontend items (8) and 53 other audit findings remain outside scope / deferred; production readiness is NOT certified.",
+  "target_backend_findings": [
+    {
+      "id": "SEC-001",
+      "title": "Guest session pre-hijacking and fixation across BROWSING to OCCUPIED transition",
+      "status": "FIXED AND RETESTED",
+      "code_change": "Pre-existing remediation verified: SessionService.seat() closes BROWSING/RESERVED session as SEATING_REPLACED and creates a new session_id and rotated join_code; GuestAuthenticationFilter and SocketAuth reject closed sessions.",
+      "files_changed": [
+        "backend/src/test/java/com/infinitycorp/resto/SecurityRemediationIT.java"
+      ],
+      "migration": null,
+      "regression_tests": [
+        "SessionSecurityIT.seatingClosesPreexistingCredentialBoundaryAndRotatesJoinCode",
+        "SecurityRemediationIT.sec001ConcurrentScanAndSeatNeverLeavesOldTokenActive"
+      ],
+      "original_poc_outcome": "PASS (run_dynamic_nondev.py AUTH-001-PREHIJACK: replaySess=401 replayOrd=401 replayBill=401 leakedOrder=False; targeted live check confirmed oldCodeJoin=400, newCodeJoin=200).",
+      "normal_workflow_verified": true
+    },
+    {
+      "id": "SEC-002",
+      "title": "Pending payment bypass during table release / write-off",
+      "status": "FIXED AND RETESTED",
+      "code_change": "Pre-existing remediation verified: SessionService.free() delegates to TableReleasePayments.requireReconciled(), blocking CREATED/PENDING payments, captured_unallocated=true, unresolved refunds, and SUCCEEDED/REFUNDED outside paid cleaning.",
+      "files_changed": [
+        "backend/src/test/java/com/infinitycorp/resto/SecurityRemediationIT.java"
+      ],
+      "migration": null,
+      "regression_tests": [
+        "SessionSecurityIT.unresolvedPaymentsCannotBeReleasedEvenForPaidCleaning",
+        "SecurityRemediationIT.sec002TableFreeSerializesWithPaymentsAndWebhooks"
+      ],
+      "original_poc_outcome": "PASS (run_dynamic_dev.py BIZ-001-FREE-PENDING: start=200 free=409 bill=PAID sim=200 pay=SUCCEEDED:false).",
+      "normal_workflow_verified": true
+    },
+    {
+      "id": "SEC-003",
+      "title": "Unbounded Redis cache key cardinality via arbitrary locale and itemId parameters",
+      "status": "FIXED AND RETESTED",
+      "code_change": "Pre-existing remediation verified: MenuLocalization.menu() and MenuRecommendations.suggestions() resolve canonical enabled/default locale before Redis lookup and reject unknown/foreign itemId with 404 before caching.",
+      "files_changed": [
+        "backend/src/test/java/com/infinitycorp/resto/SecurityRemediationIT.java"
+      ],
+      "migration": null,
+      "regression_tests": [
+        "TenantMenuIT.unsupportedLocalesReuseCanonicalCacheAndUnknownContextsCannotAllocateKeys",
+        "SecurityRemediationIT.sec003CacheCardinalityAndTenantIsolationAreBounded"
+      ],
+      "original_poc_outcome": "PASS (targeted non-dev retest using 25 valid BCP-47 tags en-AS..en-BR/fr-FR/de-DE/ja-JP/es-ES/it-IT: locKeys=1 sugKeys=1 badItemStatuses=[404,404] locTTL=21598s sugTTL=58s).",
+      "normal_workflow_verified": true
+    },
+    {
+      "id": "SEC-004",
+      "title": "Pre-CAPTCHA OTP quota exhaustion, DB lookup before rate limit, and un-rate-limited /api/staff/register",
+      "status": "FIXED AND RETESTED",
+      "code_change": "Pre-existing remediation verified: OnboardingService checks otp-pre-ip (30/300s) and CAPTCHA before invitation() DB lookup and SMS quotas; RegistrationAbuseFilter limits POST /api/staff/register (10/600s) before multipart parsing using remoteAddr (forward-headers-strategy: none); RegistrationMultipartLimits caps part count at 8.",
+      "files_changed": [
+        "backend/src/test/java/com/infinitycorp/resto/SecurityRemediationIT.java"
+      ],
+      "migration": null,
+      "regression_tests": [
+        "InfrastructureIT (captcha security fixture)",
+        "SecurityRemediationIT.sec004OtpQuotasPreCaptchaAndPreMultipartRegisterLimitsWork"
+      ],
+      "original_poc_outcome": "PASS (run_dynamic_dev.py BIZ-003-PRECAP: 4bad=[400,400,400,400] validAfter=202; targeted non-dev flood: otp 35 reqs -> 30x400 + 5x429; /api/staff/register 12 reqs with spoofed XFF -> 10x400 + 2x429).",
+      "normal_workflow_verified": true
+    },
+    {
+      "id": "SEC-005",
+      "title": "Missing partner-key ownership check across reservation actions",
+      "status": "FIXED AND RETESTED",
+      "code_change": "Pre-existing remediation verified: ReservationLifecycle.cancelPartner/confirmZeroPartner and ReservationDepositCheckout.claim require HOLD_CREATE, lock active partner_key FOR SHARE, and enforce reservation.partner_key_id == partner.partnerKeyId().",
+      "files_changed": [
+        "backend/src/test/java/com/infinitycorp/resto/SecurityRemediationIT.java"
+      ],
+      "migration": null,
+      "regression_tests": [
+        "PartnerReservationsIT",
+        "SecurityRemediationIT.sec005CrossPartnerReservationActionsAreBlocked"
+      ],
+      "original_poc_outcome": "PASS (run_dynamic_dev.py BIZ-005-EXACT: hold=201 cancel=404; targeted non-dev matrix: hold=201 cancelA2=404 confirmA2=404 cancelB1=404 cancelRO=403 confirmA1=200 cancelA1=200).",
+      "normal_workflow_verified": true
+    },
+    {
+      "id": "SEC-006",
+      "title": "V2 unconditional CREATE ROLE resto_runtime and stale backend/ops/runtime-role.sql",
+      "status": "FIXED AND RETESTED",
+      "code_change": "Preserved historical V1-V32 unchanged. Added idempotent DBA role bootstrap (bootstrap-roles.sql), authoritative pg_dump fresh-install baseline without CREATE ROLE (fresh-install-schema.sql), synchronized runtime-role.sql through V32, and provisioning guide (DATABASE_PROVISIONING.md) supporting both existing V31/V32 upgrades and non-CREATEROLE fresh installs with Flyway baseline version 32.",
+      "files_changed": [
+        "backend/ops/bootstrap-roles.sql",
+        "backend/ops/fresh-install-schema.sql",
+        "backend/ops/runtime-role.sql",
+        "backend/ops/DATABASE_PROVISIONING.md",
+        "backend/src/test/java/com/infinitycorp/resto/SecurityRemediationIT.java"
+      ],
+      "migration": "Baseline equivalent to V1..V32 (no historical migrations altered)",
+      "regression_tests": [
+        "SecurityRemediationIT.sec006AndSec007FreshBaselineFlywayAndPrivilegeMatrix"
+      ],
+      "original_poc_outcome": "PASS (SEC-006 6-scenario matrix + exact 14-dimension catalog/ACL equivalence between V1..V32 and fresh-install baseline + live Flyway baseline 32 + sequential V33 test + both PoC servers booted on baseline-installed DBs).",
+      "normal_workflow_verified": true
+    },
+    {
+      "id": "SEC-007",
+      "title": "Overbroad PostgreSQL runtime privileges and PhaseTwoIT dev_gateway_order regression",
+      "status": "FIXED AND RETESTED",
+      "code_change": "Kept V32 strict revocations on resto_runtime intact (no DELETE on core tables, no DDL, no TEMP, no dev_gateway_order). Added dev/test-only backend/ops/dev-runtime-role.sql provisioning resto_dev_runtime (inherits resto_runtime + SELECT/INSERT/UPDATE on dev_gateway_order only, no DELETE/DDL/CREATEROLE). Updated PhaseTwoIT to verify both prod resto_runtime denial on dev_gateway_order / manual settlement and dev resto_dev_runtime online settlement.",
+      "files_changed": [
+        "backend/ops/dev-runtime-role.sql",
+        "backend/ops/runtime-role.sql",
+        "backend/src/test/java/com/infinitycorp/resto/PhaseTwoIT.java",
+        "backend/src/test/java/com/infinitycorp/resto/SecurityRemediationIT.java"
+      ],
+      "migration": "V32 preserved; no new migration required",
+      "regression_tests": [
+        "InfrastructureIT.runtimeCoreDeleteAndDdlPermissionsAreRestricted",
+        "PhaseTwoIT.runtimeRoleCanLockPayerAndSettleWithoutAdministrativePrivileges",
+        "SecurityRemediationIT.sec006AndSec007FreshBaselineFlywayAndPrivilegeMatrix"
+      ],
+      "original_poc_outcome": "PASS (Verified 3-role SQL privilege matrix across audit_migrator, resto_runtime, and resto_dev_runtime; live non-dev JAR ran as resto_app and dev JAR ran as resto_dev_app).",
+      "normal_workflow_verified": true
+    }
+  ],
+  "out_of_scope_remediation_baseline": [
+    "SEC-010",
+    "SEC-021",
+    "SEC-022",
+    "SEC-029",
+    "SEC-037",
+    "SEC-038",
+    "SEC-039",
+    "SEC-054"
+  ],
+  "deferred_audit_findings_count": 53,
+  "maven_results": {
+    "default": {
+      "surefire-reports": {
+        "suites": [
+          {
+            "suite": "com.infinitycorp.resto.BillingMathTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 0.26
+          },
+          {
+            "suite": "com.infinitycorp.resto.CorrelationTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 0.23
+          },
+          {
+            "suite": "com.infinitycorp.resto.ErrorContractTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 2.98
+          },
+          {
+            "suite": "com.infinitycorp.resto.FoundationTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 0.09
+          },
+          {
+            "suite": "com.infinitycorp.resto.PaymentConfigurationTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 1.89
+          },
+          {
+            "suite": "com.infinitycorp.resto.UploadTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 1.31
+          }
+        ],
+        "totals": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "failsafe-reports": {
+        "suites": [
+          {
+            "suite": "com.infinitycorp.resto.InfrastructureIT",
+            "tests": 22,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 39.6
+          },
+          {
+            "suite": "com.infinitycorp.resto.LoyaltyIdentityIT",
+            "tests": 10,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 13.3
+          },
+          {
+            "suite": "com.infinitycorp.resto.LoyaltyIT",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 15.64
+          },
+          {
+            "suite": "com.infinitycorp.resto.LoyaltyLifecycleIT",
+            "tests": 29,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 32.96
+          },
+          {
+            "suite": "com.infinitycorp.resto.PartnerReservationsIT",
+            "tests": 32,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 36.65
+          },
+          {
+            "suite": "com.infinitycorp.resto.PhaseTwoIT",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 14.19
+          },
+          {
+            "suite": "com.infinitycorp.resto.SecurityRemediationIT",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 8.24
+          },
+          {
+            "suite": "com.infinitycorp.resto.SessionSecurityIT",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 7.92
+          },
+          {
+            "suite": "com.infinitycorp.resto.TenantMenuIT",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 11.71
+          }
+        ],
+        "totals": {
+          "tests": 125,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "dev": {
+      "surefire-reports": {
+        "suites": [
+          {
+            "suite": "com.infinitycorp.resto.BillingMathTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 0.26
+          },
+          {
+            "suite": "com.infinitycorp.resto.CorrelationTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 0.23
+          },
+          {
+            "suite": "com.infinitycorp.resto.ErrorContractTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 2.98
+          },
+          {
+            "suite": "com.infinitycorp.resto.FoundationTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 0.09
+          },
+          {
+            "suite": "com.infinitycorp.resto.PaymentConfigurationTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 1.89
+          },
+          {
+            "suite": "com.infinitycorp.resto.UploadTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 1.31
+          }
+        ],
+        "totals": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "failsafe-reports": {
+        "suites": [
+          {
+            "suite": "com.infinitycorp.resto.InfrastructureIT",
+            "tests": 22,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 41.31
+          },
+          {
+            "suite": "com.infinitycorp.resto.LoyaltyIdentityIT",
+            "tests": 10,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 13.96
+          },
+          {
+            "suite": "com.infinitycorp.resto.LoyaltyIT",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 13.61
+          },
+          {
+            "suite": "com.infinitycorp.resto.LoyaltyLifecycleIT",
+            "tests": 29,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 31.24
+          },
+          {
+            "suite": "com.infinitycorp.resto.PartnerReservationsIT",
+            "tests": 32,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 35.85
+          },
+          {
+            "suite": "com.infinitycorp.resto.PhaseTwoIT",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 14.9
+          },
+          {
+            "suite": "com.infinitycorp.resto.SecurityRemediationIT",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 8.03
+          },
+          {
+            "suite": "com.infinitycorp.resto.SessionSecurityIT",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 7.0
+          },
+          {
+            "suite": "com.infinitycorp.resto.TenantMenuIT",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "time_s": 8.42
+          }
+        ],
+        "totals": {
+          "tests": 125,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    }
+  }
+}

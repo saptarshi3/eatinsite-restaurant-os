@@ -1,0 +1,142 @@
+{
+  "surefire-reports": {
+    "suites": [
+      {
+        "suite": "com.infinitycorp.resto.BillingMathTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 0.26
+      },
+      {
+        "suite": "com.infinitycorp.resto.CorrelationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 0.23
+      },
+      {
+        "suite": "com.infinitycorp.resto.ErrorContractTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 2.98
+      },
+      {
+        "suite": "com.infinitycorp.resto.FoundationTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 0.09
+      },
+      {
+        "suite": "com.infinitycorp.resto.PaymentConfigurationTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 1.89
+      },
+      {
+        "suite": "com.infinitycorp.resto.UploadTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 1.31
+      }
+    ],
+    "totals": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "failsafe-reports": {
+    "suites": [
+      {
+        "suite": "com.infinitycorp.resto.InfrastructureIT",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 41.31
+      },
+      {
+        "suite": "com.infinitycorp.resto.LoyaltyIdentityIT",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 13.96
+      },
+      {
+        "suite": "com.infinitycorp.resto.LoyaltyIT",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 13.61
+      },
+      {
+        "suite": "com.infinitycorp.resto.LoyaltyLifecycleIT",
+        "tests": 29,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 31.24
+      },
+      {
+        "suite": "com.infinitycorp.resto.PartnerReservationsIT",
+        "tests": 32,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 35.85
+      },
+      {
+        "suite": "com.infinitycorp.resto.PhaseTwoIT",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 14.9
+      },
+      {
+        "suite": "com.infinitycorp.resto.SecurityRemediationIT",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 8.03
+      },
+      {
+        "suite": "com.infinitycorp.resto.SessionSecurityIT",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 7.0
+      },
+      {
+        "suite": "com.infinitycorp.resto.TenantMenuIT",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 8.42
+      }
+    ],
+    "totals": {
+      "tests": 125,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

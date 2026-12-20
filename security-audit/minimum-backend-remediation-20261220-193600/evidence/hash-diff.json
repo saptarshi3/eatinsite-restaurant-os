@@ -1,0 +1,15 @@
+{
+  "modified": [
+    {
+      "file": "backend/ops/runtime-role.sql",
+      "before": "c3adce1304803526e09ee0d76dbfe51b909482d7035e5c80bef2c62b60cc4095",
+      "after": "e8c2b7e2a16e44849e3eaa8571d76773d45dd7c808a527206a9b27cc76479d7c"
+    },
+    {
+      "file": "backend/src/test/java/com/infinitycorp/resto/PhaseTwoIT.java",
+      "before": "397ff55701e29c91e74328d2959cf263c131a01f760626670d62f7e12dcd727a",
+      "after": "0fe4943328efa32e87b76c47a5e46617b4bdaf722db17141224098ecd5b2a6bb"
+    }
+  ],
+  "unchanged_count": 61
+}

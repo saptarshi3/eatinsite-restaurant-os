@@ -1,0 +1,122 @@
+[
+  {
+    "operation": "SELECT required application tables",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "ALLOWED",
+    "resto_dev_runtime": "ALLOWED"
+  },
+  {
+    "operation": "INSERT required application rows",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "ALLOWED",
+    "resto_dev_runtime": "ALLOWED"
+  },
+  {
+    "operation": "UPDATE permitted operational rows",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "ALLOWED",
+    "resto_dev_runtime": "ALLOWED"
+  },
+  {
+    "operation": "UPDATE bill_share(id) lock",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "ALLOWED",
+    "resto_dev_runtime": "ALLOWED"
+  },
+  {
+    "operation": "DELETE protected history (restaurant)",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table restaurant)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table restaurant)"
+  },
+  {
+    "operation": "DELETE protected history (bill)",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table bill)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table bill)"
+  },
+  {
+    "operation": "DELETE protected history (payment)",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table payment)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table payment)"
+  },
+  {
+    "operation": "DELETE allowed operational (bill_share)",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "ALLOWED",
+    "resto_dev_runtime": "ALLOWED"
+  },
+  {
+    "operation": "UPDATE audit_log (immutable)",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table audit_log)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table audit_log)"
+  },
+  {
+    "operation": "DELETE audit_log (immutable)",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table audit_log)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table audit_log)"
+  },
+  {
+    "operation": "UPDATE loyalty_transaction (immutable)",
+    "audit_migrator": "DENIED (ERROR:  Loyalty ledger is immutable)",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table loyalty_transaction)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table loyalty_transaction)"
+  },
+  {
+    "operation": "DELETE loyalty_transaction (immutable)",
+    "audit_migrator": "DENIED (ERROR:  Loyalty ledger is immutable)",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table loyalty_transaction)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table loyalty_transaction)"
+  },
+  {
+    "operation": "INSERT loyalty_clawback_recovery (trigger-only)",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (has_table_privilege=false)",
+    "resto_dev_runtime": "DENIED (has_table_privilege=false)"
+  },
+  {
+    "operation": "DDL (CREATE TABLE in public)",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for schema public)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for schema public)"
+  },
+  {
+    "operation": "CREATE TEMP TABLE",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied to create temporary tables in database \"audit_app_dev\")",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied to create temporary tables in database \"audit_app_dev\")"
+  },
+  {
+    "operation": "Role creation (CREATE ROLE)",
+    "audit_migrator": "DENIED (ERROR:  permission denied to create role)",
+    "resto_runtime": "DENIED (ERROR:  permission denied to create role)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied to create role)"
+  },
+  {
+    "operation": "dev_gateway_order SELECT",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table dev_gateway_order)",
+    "resto_dev_runtime": "ALLOWED"
+  },
+  {
+    "operation": "dev_gateway_order INSERT/UPDATE",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table dev_gateway_order)",
+    "resto_dev_runtime": "ALLOWED"
+  },
+  {
+    "operation": "dev_gateway_order DELETE",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table dev_gateway_order)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table dev_gateway_order)"
+  },
+  {
+    "operation": "flyway_schema_history SELECT",
+    "audit_migrator": "ALLOWED",
+    "resto_runtime": "DENIED (ERROR:  permission denied for table flyway_schema_history)",
+    "resto_dev_runtime": "DENIED (ERROR:  permission denied for table flyway_schema_history)"
+  }
+]
