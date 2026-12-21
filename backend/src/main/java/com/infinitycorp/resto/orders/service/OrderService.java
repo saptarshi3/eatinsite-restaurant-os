@@ -11,6 +11,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.context.ApplicationEventPublisher;
 import java.util.*;
 import java.time.Instant;
+/**
+ * Core order placement, idempotency verification, and lifecycle transition service shared by
+ * guest QR ordering and waiter-assisted ordering.
+ *
+ * <p>Uses {@code FOR UPDATE} locking on {@code table_session} to serialize batch numbering,
+ * idempotency checks, bill refreshes, and status transitions. New orders store a canonical sorted
+ * JSON snapshot in {@code request_payload} so same-key retries with altered quantities, notes, or
+ * price expectations fail fast with {@code IDEMPOTENCY_CONFLICT}; historical rows without a snapshot
+ * fall back to comparing persisted {@code order_item} rows.
+ */
 @Service
 public class OrderService {
  private final JdbcTemplate db;private final PricingService pricing;private final TableService tables;private final SessionService sessions;private final BillLedger bills;private final AuditService audit;private final ApplicationEventPublisher events;
@@ -18,13 +28,36 @@ public class OrderService {
  @Transactional
  public Order place(GuestSession g,String key,List<Line> lines,UUID staff) {
   if(key==null || key.length()<8 || key.length()>64)throw new AppException(org.springframework.http.HttpStatus.BAD_REQUEST,"IDEMPOTENCY_KEY","Use an 8-64 character Idempotency-Key");
-  var session=lock(g);var existing=db.query("SELECT id FROM customer_order WHERE session_id=? AND restaurant_id=? AND idempotency_key=?",(r,n)->r.getObject(1,UUID.class),g.sessionId(),g.restaurantId(),key);if(!existing.isEmpty())return order(g.restaurantId(),existing.getFirst());
+  var session=lock(g);String payload=canonicalPayload(lines);
+  var existing=db.queryForList("SELECT id,request_payload::text AS payload FROM customer_order WHERE session_id=? AND restaurant_id=? AND idempotency_key=?",g.sessionId(),g.restaurantId(),key);
+  if(!existing.isEmpty()){
+   var saved=existing.getFirst();UUID existingId=(UUID)saved.get("id");
+   boolean matches=saved.get("payload")==null?matchesLegacy(g.restaurantId(),existingId,lines):db.queryForObject("SELECT request_payload=?::jsonb FROM customer_order WHERE id=? AND restaurant_id=?",Boolean.class,payload,existingId,g.restaurantId());
+   if(!matches)throw AppException.conflict("IDEMPOTENCY_CONFLICT","Idempotency key belongs to a different order payload");
+   return order(g.restaurantId(),existingId);
+  }
   if(!Set.of("BROWSING","OCCUPIED","RESERVED").contains(session.get("status")) || db.queryForObject("SELECT out_of_service FROM dining_table WHERE id=? AND restaurant_id=?",Boolean.class,g.tableId(),g.restaurantId()))throw AppException.conflict("ORDERING_LOCKED","Ordering is currently locked");
   Quote quote=pricing.quote(g.restaurantId(),lines);UUID id=UUID.randomUUID();int batch=db.queryForObject("SELECT coalesce(max(batch_no),0)+1 FROM customer_order WHERE session_id=? AND restaurant_id=?",Integer.class,g.sessionId(),g.restaurantId());
   db.update("INSERT INTO customer_order(id,restaurant_id,session_id,batch_no,placed_by,placed_by_user,idempotency_key,est_ready_at) VALUES (?,?,?,?,?,?,?,?)",id,g.restaurantId(),g.sessionId(),batch,staff==null?"CUSTOMER":"WAITER",staff,key,java.sql.Timestamp.from(Instant.now().plusSeconds(quote.estimateMinutes()*60L)));
+  db.update("UPDATE customer_order SET request_payload=?::jsonb WHERE id=? AND restaurant_id=?",payload,id,g.restaurantId());
   for(var line:quote.lines())db.update("INSERT INTO order_item(restaurant_id,order_id,menu_item_id,name_snapshot,unit_price_paise,tax_rate_bp,qty,notes,prices_include_tax) VALUES (?,?,?,?,?,?,?,?,?)",g.restaurantId(),id,line.menuItemId(),line.name(),line.unitPricePaise(),line.taxRateBp(),line.qty(),line.notes(),line.pricesIncludeTax());
   db.update("UPDATE table_session SET status='OCCUPIED',occupied_at=coalesce(occupied_at,now()),last_activity_at=now(),cart_version=cart_version+1,version=version+1 WHERE id=? AND restaurant_id=?",g.sessionId(),g.restaurantId());
   db.update("INSERT INTO bill(restaurant_id,session_id) VALUES (?,?) ON CONFLICT(session_id) DO NOTHING",g.restaurantId(),g.sessionId());bills.refreshOpen(g.restaurantId(),g.sessionId());events.publishEvent(new DomainEvent.OrderPlaced(g.restaurantId(),g.tableId(),id));events.publishEvent(new DomainEvent.TableChanged(g.restaurantId(),g.tableId()));return order(g.restaurantId(),id);
+ }
+ private String canonicalPayload(List<Line> lines){
+  if(lines==null || lines.isEmpty() || lines.size()>30)throw new AppException(org.springframework.http.HttpStatus.BAD_REQUEST,"VALIDATION","Order must contain 1-30 lines");
+  var json=new com.fasterxml.jackson.databind.ObjectMapper();
+  // Sort whole lines, retaining duplicate dishes and every optional expectation.
+  var entries=lines.stream().map(line->json.valueToTree(line).toString()).sorted().toList();
+  return "["+String.join(",",entries)+"]";
+ }
+ private boolean matchesLegacy(UUID restaurant,UUID order,List<Line> requested){
+  var remaining=new ArrayList<>(db.queryForList("SELECT menu_item_id,qty,notes,unit_price_paise,tax_rate_bp,prices_include_tax FROM order_item WHERE restaurant_id=? AND order_id=?",restaurant,order));
+  for(var line:requested){
+   var match=remaining.stream().filter(row->Objects.equals(row.get("menu_item_id"),line.menuItemId()) && ((Number)row.get("qty")).intValue()==line.qty() && Objects.equals(row.get("notes"),line.notes()) && (line.expectedUnitPricePaise()==null || ((Number)row.get("unit_price_paise")).longValue()==line.expectedUnitPricePaise()) && (line.expectedTaxRateBp()==null || ((Number)row.get("tax_rate_bp")).intValue()==line.expectedTaxRateBp()) && (line.expectedPricesIncludeTax()==null || Objects.equals(row.get("prices_include_tax"),line.expectedPricesIncludeTax()))).findFirst();
+   if(match.isEmpty())return false;remaining.remove(match.get());
+  }
+  return remaining.isEmpty();
  }
  @Transactional
  public Order assisted(AuthUser user,UUID table,String key,List<Line> lines) {
@@ -48,9 +81,11 @@ public class OrderService {
   var meta=orderMeta(user,id);lock(new GuestSession((UUID)meta.get("session_id"),(UUID)meta.get("table_id"),user.restaurantId()));
   var current=Status.valueOf(db.queryForObject("SELECT status FROM customer_order WHERE id=? AND restaurant_id=? FOR UPDATE",String.class,id,user.restaurantId()));
   var allowed=switch(current){case PLACED->Set.of(Status.ACCEPTED,Status.CANCELLED);case ACCEPTED->Set.of(Status.PREPARING,Status.CANCELLED);case PREPARING->Set.of(Status.READY);case READY->Set.of(Status.SERVED);default->Set.<Status>of();};
+  if(user.role()==Role.WAITER && Set.of(Status.ACCEPTED,Status.PREPARING,Status.READY).contains(next))throw AppException.forbidden("Kitchen preparation status changes require kitchen or manager access");
   if(next==Status.CANCELLED){cancellation(user,meta,reason,current);}else if(!allowed.contains(next))throw AppException.conflict("BAD_TRANSITION","Invalid order transition");
   db.update("UPDATE customer_order SET status=?,cancellation_reason=? WHERE id=? AND restaurant_id=?",next.name(),next==Status.CANCELLED?reason:null,id,user.restaurantId());
-  db.update("UPDATE order_item SET status=?,cancellation_reason=? WHERE order_id=? AND restaurant_id=? AND status<>'CANCELLED'",next.name(),next==Status.CANCELLED?reason:null,id,user.restaurantId());
+  String tsCol=switch(next){case ACCEPTED->", accepted_at=coalesce(accepted_at,now())";case PREPARING->", preparing_at=coalesce(preparing_at,now())";case READY->", ready_at=coalesce(ready_at,now())";case SERVED->", served_at=coalesce(served_at,now())";default->"";};
+  db.update("UPDATE order_item SET status=?,cancellation_reason=?"+tsCol+" WHERE order_id=? AND restaurant_id=? AND status<>'CANCELLED'",next.name(),next==Status.CANCELLED?reason:null,id,user.restaurantId());
   bills.refreshOpen(user.restaurantId(),(UUID)meta.get("session_id"));audit.log(user,"ORDER_"+next,"customer_order",id.toString(),Map.of());events.publishEvent(new DomainEvent.OrderChanged(user.restaurantId(),(UUID)meta.get("session_id"),id));
  }
  @Transactional

@@ -5,6 +5,13 @@ import com.infinitycorp.resto.common.*;
 import org.springframework.stereotype.Service;
 import org.springframework.jdbc.core.JdbcTemplate;
 import java.util.*;
+/**
+ * Authoritative server-side order quotation engine operating solely in integer paise.
+ *
+ * <p>Re-reads active menu items and restaurant tax-inclusion settings from PostgreSQL, rejecting
+ * unavailable dishes and flagging {@code PRICE_CHANGED} when client-supplied expected unit prices,
+ * tax rates, or tax-inclusion flags no longer match current persisted values.
+ */
 @Service
 public class PricingService {
  private final JdbcTemplate db;

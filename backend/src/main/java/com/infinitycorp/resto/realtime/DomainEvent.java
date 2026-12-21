@@ -9,7 +9,8 @@ import com.fasterxml.jackson.annotation.*;
  @JsonSubTypes.Type(value=DomainEvent.ServiceRequested.class,name="SERVICE_REQUESTED"),
  @JsonSubTypes.Type(value=DomainEvent.PaymentCompleted.class,name="PAYMENT_COMPLETED"),
  @JsonSubTypes.Type(value=DomainEvent.MenuChanged.class,name="MENU_CHANGED"),
- @JsonSubTypes.Type(value=DomainEvent.StaffPending.class,name="STAFF_PENDING")})
+ @JsonSubTypes.Type(value=DomainEvent.StaffPending.class,name="STAFF_PENDING"),
+ @JsonSubTypes.Type(value=DomainEvent.ReservationChanged.class,name="RESERVATION_CHANGED")})
 public sealed interface DomainEvent {
  UUID restaurantId();
  record TableChanged(UUID restaurantId,UUID tableId) implements DomainEvent {}
@@ -19,4 +20,5 @@ public sealed interface DomainEvent {
  record PaymentCompleted(UUID restaurantId,UUID tableId,UUID sessionId,UUID billId) implements DomainEvent {}
  record MenuChanged(UUID restaurantId) implements DomainEvent {}
  record StaffPending(UUID restaurantId,UUID userId) implements DomainEvent {}
+ record ReservationChanged(UUID restaurantId,UUID reservationId,UUID tableId) implements DomainEvent {}
 }

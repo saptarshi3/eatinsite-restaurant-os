@@ -144,6 +144,22 @@ class InfrastructureIT {
     @Autowired org.springframework.security.crypto.password.PasswordEncoder passwords;
     @Autowired com.infinitycorp.resto.auth.service.AuthService authentication;
     @Autowired com.infinitycorp.resto.auth.service.StaffJwt staffJwt;
+    @Test void staffProfileReturnsOnlyAuthenticatedRestaurantMetadata() throws Exception {
+        var first = java.util.UUID.randomUUID();
+        var second = java.util.UUID.randomUUID();
+        var user = java.util.UUID.randomUUID();
+        jdbc.update("INSERT INTO restaurant(id,name,address,timezone) VALUES (?,?,?,?)", first,"First fixture","First address","Asia/Kolkata");
+        jdbc.update("INSERT INTO restaurant(id,name,address,timezone) VALUES (?,?,?,?)", second,"Second fixture","Other address","UTC");
+        jdbc.update("INSERT INTO app_user(id,restaurant_id,role,full_name,email,phone,status) VALUES (?,?,'OWNER','Owner',?,?,'ACTIVE')",user,first,user+"@test.invalid",user.toString().substring(0,18));
+        var token = staffJwt.issue(authRepository.id(user).orElseThrow());
+        http.perform(get("/api/auth/me").param("restaurantId",second.toString()).header("Authorization","Bearer "+token))
+            .andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("restaurantId").value(first.toString()))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("restaurantName").value("First fixture"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("restaurantAddress").value("First address"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("restaurantTimezone").value("Asia/Kolkata"));
+        http.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
+    }
     @Test void staffLoginRefreshReplayRevocationAndLockout() throws Exception {
         var rid=java.util.UUID.randomUUID();var uid=java.util.UUID.randomUUID();String token=com.infinitycorp.resto.auth.service.Tokens.random();
         jdbc.update("INSERT INTO restaurant(id,name) VALUES (?,?)",rid,"Authentication test");
@@ -348,7 +364,11 @@ class InfrastructureIT {
         tablesService.assign(admin,table,wa);var waiterA=new com.infinitycorp.resto.common.AuthUser(wa,rid,com.infinitycorp.resto.common.Role.WAITER);var waiterB=new com.infinitycorp.resto.common.AuthUser(wb,rid,com.infinitycorp.resto.common.Role.WAITER);
         assertThat(orderService.staff(waiterA,null,null)).hasSize(1);assertThat(orderService.staff(waiterB,null,null)).isEmpty();
         org.assertj.core.api.Assertions.assertThatThrownBy(()->orderService.assisted(waiterB,table,java.util.UUID.randomUUID().toString(),lines)).isInstanceOf(com.infinitycorp.resto.common.AppException.class);
-        var order=orderService.history(guest).getFirst();orderService.transition(waiterA,order.id(),com.infinitycorp.resto.orders.api.OrderDtos.Status.ACCEPTED,null);orderService.transition(waiterA,order.id(),com.infinitycorp.resto.orders.api.OrderDtos.Status.PREPARING,null);
+        var order=orderService.history(guest).getFirst();
+        org.assertj.core.api.Assertions.assertThatThrownBy(()->orderService.transition(waiterA,order.id(),com.infinitycorp.resto.orders.api.OrderDtos.Status.ACCEPTED,null)).isInstanceOf(com.infinitycorp.resto.common.AppException.class);
+        orderService.transition(admin,order.id(),com.infinitycorp.resto.orders.api.OrderDtos.Status.ACCEPTED,null);
+        org.assertj.core.api.Assertions.assertThatThrownBy(()->orderService.transition(waiterA,order.id(),com.infinitycorp.resto.orders.api.OrderDtos.Status.PREPARING,null)).isInstanceOf(com.infinitycorp.resto.common.AppException.class);
+        orderService.transition(admin,order.id(),com.infinitycorp.resto.orders.api.OrderDtos.Status.PREPARING,null);
         org.assertj.core.api.Assertions.assertThatThrownBy(()->orderService.transition(waiterA,order.id(),com.infinitycorp.resto.orders.api.OrderDtos.Status.CANCELLED,"Changed mind")).isInstanceOf(com.infinitycorp.resto.common.AppException.class);
     }
 

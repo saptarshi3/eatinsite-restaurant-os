@@ -8,6 +8,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.context.ApplicationEventPublisher;
 import java.util.*;
+/**
+ * Manages guest assistance and bill-request tickets with automatic waiter assignment and
+ * deduplication of open requests per session and type.
+ *
+ * <p>Prefers the table's active assigned waiter when eligible on shift; otherwise balances load
+ * across active waiters by combined assigned-table and open-request counts. Publishes minimal
+ * {@link DomainEvent.ServiceRequested} notifications after commit.
+ */
 @Service
 public class ServiceRequestService {
  private final JdbcTemplate db;private final AuthRateLimit limits;private final AuditService audit;private final ApplicationEventPublisher events;
@@ -35,7 +43,7 @@ public class ServiceRequestService {
   var rows=db.queryForList("SELECT * FROM service_request WHERE id=? AND restaurant_id=? FOR UPDATE",id,user.restaurantId());if(rows.isEmpty())throw AppException.notFound("Service request");var r=rows.getFirst();
   if(!user.isAdmin() && !user.userId().equals(r.get("assigned_to")))throw AppException.notFound("Assigned request");String current=r.get("status").toString();
   if(resolve && !Set.of("ACKNOWLEDGED","ESCALATED").contains(current) || !resolve && !Set.of("OPEN","ESCALATED").contains(current))throw AppException.conflict("BAD_TRANSITION","Request state does not allow this action");
-  db.update("UPDATE service_request SET status=?,acknowledged_at=CASE WHEN ? THEN acknowledged_at ELSE now() END,resolved_at=CASE WHEN ? THEN now() ELSE resolved_at END WHERE id=? AND restaurant_id=?",resolve?"RESOLVED":"ACKNOWLEDGED",resolve,resolve,id,user.restaurantId());audit.log(user,resolve?"REQUEST_RESOLVED":"REQUEST_ACKNOWLEDGED","service_request",id.toString(),Map.of());
+  db.update("UPDATE service_request SET status=?,acknowledged_at=CASE WHEN ? THEN acknowledged_at ELSE now() END,resolved_at=CASE WHEN ? THEN now() ELSE resolved_at END WHERE id=? AND restaurant_id=?",resolve?"RESOLVED":"ACKNOWLEDGED",resolve,resolve,id,user.restaurantId());audit.log(user,resolve?"REQUEST_RESOLVED":"REQUEST_ACKNOWLEDGED","service_request",id.toString(),Map.of());events.publishEvent(new DomainEvent.ServiceRequested(user.restaurantId(),(UUID)r.get("session_id"),id,(UUID)r.get("assigned_to")));
  }
  @Transactional
  public void assign(AuthUser admin,UUID id,UUID waiter) {

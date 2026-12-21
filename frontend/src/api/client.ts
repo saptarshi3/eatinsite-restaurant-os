@@ -1,6 +1,15 @@
-import { clearGuest } from "@/utils/guestCredential";
-import { sanitizeApiLinks } from "@/utils/safeUrl";
+/**
+ * Shared staff API client and authentication store backed by generated OpenAPI types (`schema.ts`).
+ *
+ * - Keeps the JWT access token in memory only via `useAuth`; refresh tokens live in an HttpOnly cookie.
+ * - Attaches `Authorization: Bearer <token>` on staff requests and coordinates silent refresh using
+ *   `navigator.locks` so concurrent tabs/requests do not race cookie rotation.
+ * - Leaves `/api/session` and `/api/public` routes untouched so guest `X-Session-Token` credentials
+ *   remain strictly isolated from staff auth.
+ */
 import createClient from "openapi-fetch";
+import { clearGuest } from "@/utils/guestCredential";
+import { sanitizeApiLinks } from "@/utils/apiLinkPolicy";
 
 
 
@@ -48,7 +57,6 @@ http.use({ async onRequest({ request }) {
     const credential = request.headers.get("X-Session-Token");
     if (credential && problem?.code === "BAD_GUEST_TOKEN") clearGuest(credential);
   }
-
   if (response.status === 401 && !path.startsWith("/api/session") && !path.startsWith("/api/public") && !path.startsWith("/api/staff") && path !== "/api/auth/login") useAuth.setState({ token: null, user: null, restoring: false });
   return response;
 } });
@@ -77,14 +85,42 @@ export async function restore() { if (useAuth.getState().mode === "demo") { useA
 
 
 
-export async function logout(all = false) {
+export async function logout(all = false): Promise<{ ok: boolean; error?: string }> {
   let token = useAuth.getState().token;
+  let failure: string | undefined;
   const revoke = async () => {
-    if (all) { const access = result(await http.POST("/api/auth/refresh")); token = must(access.accessToken); }
-    result(await http.POST("/api/auth/logout", { headers: token ? { Authorization: `Bearer ${token}` } : {}, params: { query: { all } } }));
+    try {
+      if (all) {
+      const access = result(await http.POST("/api/auth/refresh"));
+      token = must(access.accessToken);
+      }
+      result(
+        await http.POST("/api/auth/logout", {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          params: { query: { all } },
+        })
+      );
+    } catch (e) {
+      failure = e instanceof Error ? e.message : "Could not sign out cleanly. Please retry.";
+    }
   };
   await (navigator.locks ? navigator.locks.request("restaurant-staff-refresh", revoke) : revoke());
-  useAuth.setState({ token: null, user: null, mode: "live", restoring: false });
+  if (failure) {
+    // SEC-029: Do not report fake logout success or clear state silently on server error.
+    return { ok: false, error: failure };
+  }
+  useAuth.setState({ token: null, user: null, restoring: false, mode: "live" });
+  try { sessionStorage.removeItem("restaurant-mode"); } catch { /* storage may be disabled */ }
+  const [{ resetLive }, { queryClient }, { useSessionStore }, { useCartStore }] = await Promise.all([
+    import("@/store/useProductStore"), import("@/features/qr-ordering/app/queryClient"),
+    import("@/features/qr-ordering/store/sessionStore"), import("@/features/qr-ordering/store/cartStore"),
+  ]);
+  resetLive();
+  queryClient.clear();
+  useSessionStore.getState().clearSession();
+  useCartStore.getState().clearLocalCart();
+  clearGuest();
+  return { ok: true };
 }
 
 export const api = {
@@ -120,6 +156,7 @@ export const api = {
 
 
   payments: async (id: string) => result(await http.GET("/api/bills/{id}/payments", { params: { path: { id } } })),
+  paymentsForBills: async (ids: string[]) => productRequest<Schema<"BillingPayment">[]>(`/api/bills/payments?${new URLSearchParams({billIds: ids.join(",")})}`),
 
 
 
@@ -148,6 +185,11 @@ export const api = {
 
 
   assign: async (id: string, waiterId: string) => result(await http.PUT("/api/admin/tables/{id}/waiter", { params: { path: { id } }, body: { waiterId } })),
+  unassign: async (id: string) => productRequest<void>(`/api/admin/tables/${encodeURIComponent(id)}/waiter`, { method: "DELETE" }),
+  renameSection: async (fromSection: string, toSection: string) => productRequest<{ updatedTables: number }>("/api/admin/tables/sections/rename", { method: "PUT", body: JSON.stringify({ fromSection, toSection }) }),
+  tableSections: async () => productRequest<Array<{ section: string; tableCount: number; totalCapacity: number; occupiedCount: number; availableCount: number; outstandingPaise: number }>>("/api/tables/sections"),
+  waiterWorkloads: async () => productRequest<Array<{ waiterId: string; waiterName: string; status: string; shiftActive: boolean; assignedTableCount: number; activeSessionCount: number; tableNumbers: number[] }>>("/api/tables/waiter-workloads"),
+  updatePartySize: async (id: string, partySize: number) => productRequest<Schema<"SessionState">>(`/api/tables/${encodeURIComponent(id)}/party-size`, { method: "PATCH", body: JSON.stringify({ partySize }) }),
 
 
 
@@ -231,6 +273,7 @@ export const api = {
 
 
 
+  quoteStaff: async (id: string, body: Schema<"OrderRequest">) => productRequest<Schema<"OrderQuote">>(`/api/tables/${encodeURIComponent(id)}/orders/quote`, { method: "POST", body: JSON.stringify(body) }),
   assisted: async (id: string, body: Schema<"OrderRequest">, key: string) => result(await http.POST("/api/tables/{id}/orders", { params: { path: { id }, header: { "Idempotency-Key": key } }, body })),
 
 
@@ -243,11 +286,17 @@ export const api = {
 
 
 
-  requestBill: async (id: string) => result(await http.POST("/api/bills/{id}/request", { params: { path: { id } } })),
+  requestBill: async (id: string, body?: { discountPaise?: number; reason?: string }) =>
+    body
+      ? productRequest<Schema<"BillingBill">>(`/api/bills/${encodeURIComponent(id)}/request`, { method: "POST", body: JSON.stringify(body) })
+      : result(await http.POST("/api/bills/{id}/request", { params: { path: { id } } })),
 
-
-
-  pay: async (id: string, body: Schema<"BillingManual">, key: string) => result(await http.POST("/api/bills/{id}/payments", { params: { path: { id }, header: { "Idempotency-Key": key } }, body })),
+  pay: async (id: string, body: { method: "CASH" | "CARD" | "UPI_QR"; amountPaise: number; reference?: string }, key: string) =>
+    productRequest<Schema<"BillingPaid">>(`/api/bills/${encodeURIComponent(id)}/payments`, {
+      method: "POST",
+      headers: { "Idempotency-Key": key },
+      body: JSON.stringify(body),
+    }),
 
 
 
@@ -335,7 +384,15 @@ export const guestApi = {
 
 
 
-export async function demoMode() { if (!import.meta.env.DEV) throw new Error("Demo is available only during development"); await logout(false); sessionStorage.setItem("restaurant-mode", "demo"); useAuth.setState({ mode: "demo", token: null, user: null, restoring: false }); }
+export async function demoMode() {
+  if (!import.meta.env.DEV) throw new Error("Demo mode is available only during development");
+  if (useAuth.getState().mode !== "demo") {
+    const response = await logout(false);
+    if (!response.ok) throw new Error(response.error ?? "Sign out failed");
+  }
+  sessionStorage.setItem("restaurant-mode", "demo");
+  useAuth.setState({ mode: "demo", token: null, user: null, restoring: false });
+}
 
 
 

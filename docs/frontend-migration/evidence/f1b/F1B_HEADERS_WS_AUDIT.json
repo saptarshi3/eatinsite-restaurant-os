@@ -1,0 +1,574 @@
+{
+  "httpRequestsCount": 75,
+  "httpRequests": [
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "PUT",
+      "path": "/api/session/cart/items/<UUID>",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/session/orders/quote",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/service-requests",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/service-requests",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/service-requests",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/service-requests",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/service-requests",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/service-requests",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/service-requests",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/bill",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/bill",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/session/bill/request",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/bill",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/bill",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/shares",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/session/payments/start",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/payments",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/payments",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/session/payments/<UUID>/simulate",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/payments",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/bill",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/bill",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/session/payments/start",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/payments",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/payments",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/session/payments/<UUID>/simulate",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/cart",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/payments",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/payments",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/menu",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/bill",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/orders",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/session/bill",
+      "hasXSessionToken": true,
+      "hasAuthorization": false,
+      "hasIdempotencyKey": false
+    }
+  ],
+  "allSessionRequestsHaveXSessionToken": true,
+  "anySessionRequestHasAuthorization": false,
+  "wsAudit": {
+    "connections": [
+      {
+        "path": "/",
+        "protocol": "ws:"
+      },
+      {
+        "path": "/ws",
+        "protocol": "ws:"
+      },
+      {
+        "path": "/",
+        "protocol": "ws:"
+      }
+    ],
+    "connectFrames": [
+      {
+        "command": "CONNECT",
+        "headerNames": [
+          "accept-version",
+          "heart-beat",
+          "x-session-token"
+        ],
+        "hasXSessionToken": true,
+        "hasAuthorization": false
+      }
+    ],
+    "subscribeFrames": [
+      {
+        "destinationPattern": "/topic/session.<UUID>",
+        "matchesSessionTopic": true,
+        "matchesMenuTopic": false
+      },
+      {
+        "destinationPattern": "/topic/restaurant.<UUID>.menu",
+        "matchesSessionTopic": false,
+        "matchesMenuTopic": true
+      }
+    ],
+    "unexpectedDestinations": []
+  },
+  "allSubscribeDestinationsAllowed": true
+}

@@ -1,5 +1,5 @@
+import "./recipely.css";
 import { rememberGuest, readGuest, currentGuest, clearGuest } from "@/utils/guestCredential";
-import "../qr-ordering/recipely.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -36,7 +36,7 @@ import {
   RecipelyOrderTimeline,
   RecipelyQuantityControl,
   RecipelySectionHeader,
-} from "../qr-ordering/components/RecipelyUI";
+} from "./RecipelyUI";
 
 const money = (value?: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
@@ -64,7 +64,6 @@ function VegDot({ vegType }: { vegType?: string }) {
 
 export default function LiveDining() {
   const { token = "" } = useParams();
-
   const [credential, setCredential] = useState("");
   const [outcome, setOutcome] = useState("");
   const [session, setSession] = useState<Schema<"SessionState"> | null>(null);
@@ -124,7 +123,7 @@ export default function LiveDining() {
     setOrders(batches);
     setRequests(help);
     setCode(joining.code ?? "");
-    if (state.paymentEnabled) setBill(await guestApi.bill(g));
+    if (state.paymentEnabled) { const nextBill = await guestApi.bill(g); if (currentGuest() === g) setBill(nextBill); }
     else setBill(null);
   }, []);
 

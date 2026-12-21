@@ -14,6 +14,9 @@ public class AuthRepository {
  private Staff snapshot(com.infinitycorp.resto.staff.domain.AppUser u) {
   return new Staff(u.getId(),u.getRestaurantId(),u.getRole(),u.getFullName(),u.getPasswordHash(),u.getStatus(),u.getTokenVersion(),u.getFailedLogins(),u.getLockedUntil());
  }
- public String restaurantName(UUID rid){return jdbc.queryForObject("SELECT name FROM restaurant WHERE id=?",String.class,rid);}
+ public record RestaurantIdentity(String name,String address,String gstin,String timezone) {}
+ public RestaurantIdentity restaurantIdentity(UUID rid){return jdbc.queryForObject("SELECT name,address,gstin,timezone FROM restaurant WHERE id=?",(r,n)->new RestaurantIdentity(r.getString("name"),r.getString("address"),r.getString("gstin"),r.getString("timezone")),rid);}
+ public record StaffContact(String email,String phone,String status) {}
+ public Optional<StaffContact> contact(UUID id,UUID rid){return staff.findById(id).filter(u->u.getRestaurantId().equals(rid)).map(u->new StaffContact(u.getEmail(),u.getPhone(),u.getStatus()));}
  public JdbcTemplate jdbc() { return jdbc; }
 }

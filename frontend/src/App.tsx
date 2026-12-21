@@ -1,133 +1,299 @@
-import KitchenLive from "@/features/phase2/KitchenLive";
-import ReportsLive from "@/features/phase2/ReportsLive";
-import { CashierLive, ShiftManagement } from "@/features/phase2/StaffWorkspaces";
+/**
+ * Top-level application router and global providers (TanStack Query, Framer Motion config).
+ *
+ * Separates lazy-loaded route trees across authentication, Owner/Manager admin workspaces,
+ * Kitchen Display System, Cashier workspace, Waiter mobile views, legacy public receipts, and
+ * canonical `/qr/*` guest ordering routes. Role enforcement is handled server-side and mirrored
+ * client-side via `StaffGate` / `AssignedTableGate`.
+ */
+import { lazy, Suspense } from "react";
+import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
 import { useAuth } from "@/api/client";
 import { StaffGate, AssignedTableGate, DeferredLive } from "@/components/common/LiveSession";
-import LiveDining from "@/features/live/LiveDining";
-import LiveReceipt from "@/features/live/LiveReceipt";
-import { Routes, Route, Navigate } from "react-router-dom";
-import OwnerLayout from "@/layouts/OwnerLayout";
+import { queryClient } from "@/features/qr-ordering/app/queryClient";
+import { AppShell as QrAppShell } from "@/features/qr-ordering/app/AppShell";
 
-import DemoGate from "@/pages/auth/DemoGate";
-import Login from "@/pages/auth/Login";
+import OwnerLayout from "@/layouts/OwnerLayout";
 import NotFound from "@/pages/auth/NotFound";
 
-import OwnerDashboard from "@/pages/owner/Dashboard";
-import Floor from "@/pages/owner/Floor";
-import Orders from "@/pages/owner/Orders";
-import Menu from "@/pages/owner/Menu";
-import Team from "@/pages/owner/Team";
-import Billing from "@/pages/owner/Billing";
-import Reports from "@/pages/owner/Reports";
-import Settings from "@/pages/owner/Settings";
+// Lazy-loaded route chunks (Task C: reduce initial JS payload)
+const DemoGate = lazy(() => import("@/pages/auth/DemoGate"));
+const Login = lazy(() => import("@/pages/auth/Login"));
 
-import KitchenOrders from "@/pages/kitchen/KitchenOrders";
+const OwnerDashboard = lazy(() => import("@/pages/owner/Dashboard"));
+const Floor = lazy(() => import("@/pages/owner/Floor"));
+const Reservations = lazy(() => import("@/pages/owner/Reservations"));
+const Orders = lazy(() => import("@/pages/owner/Orders"));
+const Menu = lazy(() => import("@/pages/owner/Menu"));
+const Team = lazy(() => import("@/pages/owner/Team"));
+const Billing = lazy(() => import("@/pages/owner/Billing"));
+const Payments = lazy(() => import("@/pages/owner/Payments"));
+const Reports = lazy(() => import("@/pages/owner/Reports"));
+const Settings = lazy(() => import("@/pages/owner/Settings"));
+const CustomersPage = lazy(() => import("@/features/crm/CustomersPage"));
+const CustomerDetailPage = lazy(() => import("@/features/crm/CustomerDetailPage"));
 
-import WaiterHome from "@/pages/waiter/WaiterHome";
-import WaiterTables from "@/pages/waiter/WaiterTables";
-import WaiterTableService from "@/pages/waiter/WaiterTableService";
-import WaiterRequests from "@/pages/waiter/WaiterRequests";
-import WaiterOnboarding from "@/pages/waiter/WaiterOnboarding";
-import WaiterProfile from "@/pages/waiter/WaiterProfile";
+const KitchenOrders = lazy(() => import("@/pages/kitchen/KitchenOrders"));
+const KitchenLive = lazy(() => import("@/features/phase2/KitchenLive"));
+const ReportsLive = lazy(() => import("@/features/phase2/ReportsLive"));
+const CashierLive = lazy(() =>
+  import("@/features/phase2/StaffWorkspaces").then((m) => ({ default: m.CashierLive }))
+);
+const ShiftManagement = lazy(() =>
+  import("@/features/phase2/StaffWorkspaces").then((m) => ({ default: m.ShiftManagement }))
+);
 
-import GuestMenu from "@/pages/guest/GuestMenu";
-import DishCustomize from "@/pages/guest/DishCustomize";
-import GuestCart from "@/pages/guest/GuestCart";
-import GuestOrders from "@/pages/guest/GuestOrders";
-import GuestBill from "@/pages/guest/GuestBill";
-import GuestBook from "@/pages/guest/GuestBook";
+const LiveDining = lazy(() => import("@/features/live/LiveDining"));
+const LiveReceipt = lazy(() => import("@/features/live/LiveReceipt"));
 
-import GamesHubPage from "@/features/table-games/pages/GamesHubPage";
-import GameFlowPage from "@/features/table-games/pages/GameFlowPage";
-import JoinRoomPage from "@/features/table-games/pages/JoinRoomPage";
+const WaiterHome = lazy(() => import("@/pages/waiter/WaiterHome"));
+const WaiterTables = lazy(() => import("@/pages/waiter/WaiterTables"));
+const WaiterTableService = lazy(() => import("@/pages/waiter/WaiterTableService"));
+const WaiterRequests = lazy(() => import("@/pages/waiter/WaiterRequests"));
+const WaiterOnboarding = lazy(() => import("@/pages/waiter/WaiterOnboarding"));
+const WaiterProfile = lazy(() => import("@/pages/waiter/WaiterProfile"));
+const WaiterShifts = lazy(() => import("@/pages/waiter/WaiterShifts"));
 
-import QrEntryPage from "@/features/qr-ordering/pages/QrEntryPage";
-import QrSessionLayout from "@/features/qr-ordering/pages/QrSessionLayout";
-import QrWelcomePage from "@/features/qr-ordering/pages/WelcomePage";
-import QrMenuPage from "@/features/qr-ordering/pages/MenuPage";
-import QrSearchPage from "@/features/qr-ordering/pages/SearchPage";
-import QrDishPage from "@/features/qr-ordering/pages/DishPage";
-import QrCartPage from "@/features/qr-ordering/pages/CartPage";
-import QrCheckoutPage from "@/features/qr-ordering/pages/CheckoutPage";
-import QrOrdersPage from "@/features/qr-ordering/pages/OrdersPage";
-import QrOrderConfirmedPage from "@/features/qr-ordering/pages/OrderConfirmedPage";
-import QrOrderTrackingPage from "@/features/qr-ordering/pages/OrderTrackingPage";
-import QrRewardsPage from "@/features/qr-ordering/pages/RewardsPage";
-import QrBillPage from "@/features/qr-ordering/pages/BillPage";
-import QrPaymentPage from "@/features/qr-ordering/pages/PaymentPage";
-import QrPaymentResultPage from "@/features/qr-ordering/pages/PaymentResultPage";
+const GuestBook = lazy(() => import("@/pages/guest/GuestBook"));
+const GamesHubPage = lazy(() => import("@/features/table-games/pages/GamesHubPage"));
+const GameFlowPage = lazy(() => import("@/features/table-games/pages/GameFlowPage"));
+const JoinRoomPage = lazy(() => import("@/features/table-games/pages/JoinRoomPage"));
+
+const QrEntryPage = lazy(() => import("@/features/qr-ordering/features/session/EntryPage"));
+const QrHomePage = lazy(() => import("@/features/qr-ordering/features/home/HomePage"));
+const QrMenuPage = lazy(() => import("@/features/qr-ordering/features/menu/MenuPage"));
+const QrSearchPage = lazy(() => import("@/features/qr-ordering/features/search/SearchPage"));
+const QrItemDetailPage = lazy(() => import("@/features/qr-ordering/features/menu/ItemDetailPage"));
+const QrCartPage = lazy(() => import("@/features/qr-ordering/features/cart/CartPage"));
+const QrReviewPage = lazy(() => import("@/features/qr-ordering/features/cart/ReviewPage"));
+const QrOrdersPage = lazy(() => import("@/features/qr-ordering/features/orders/OrdersPage"));
+const QrBillPage = lazy(() => import("@/features/qr-ordering/features/bill/BillPage"));
+const QrPaymentStatusPage = lazy(() =>
+  import("@/features/qr-ordering/features/bill/PaymentStatusPage")
+);
+
+function RouteLoading() {
+  return (
+    <div className="flex min-h-[240px] w-full flex-col items-center justify-center gap-3 p-6" role="status">
+      <img
+        src="/images/eatinsite-logo.webp"
+        alt="eatinsite"
+        className="h-6 w-auto object-contain mix-blend-multiply opacity-85"
+      />
+      <div className="flex items-center gap-2.5 text-sm text-ink-500">
+        <span className="h-2.5 w-2.5 rounded-full bg-brand-600/80" />
+        <span>Loading view…</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Task D: Redirects legacy printed /guest/t/:tableCode/* QR URLs to the canonical
+ * /qr/t/:tableCode route, preserving exact token segment, search, and hash without logging.
+ */
+export function LegacyGuestRedirect({ subpath = "" }: { subpath?: string }) {
+  const { tableCode = "", itemId } = useParams();
+  const location = useLocation();
+  const trimmed = tableCode.trim();
+  const targetPath =
+    subpath === "item" && itemId
+      ? `/qr/item/${encodeURIComponent(itemId)}`
+      : subpath
+        ? `/qr/${subpath}`
+        : trimmed
+          ? `/qr/t/${encodeURIComponent(trimmed)}`
+          : "/qr";
+
+  return (
+    <Navigate
+      to={{
+        pathname: targetPath,
+        search: location.search,
+        hash: location.hash,
+      }}
+      replace
+    />
+  );
+}
+
+const IS_DEV = Boolean(import.meta.env.DEV);
+
+export function LiveQrEntryRedirect() {
+  const { token } = useParams<{ token: string }>();
+  return <Navigate to={token ? `/qr/t/${encodeURIComponent(token)}` : '/qr'} replace />;
+}
 
 export default function App() {
- const live=useAuth(s=>s.mode)==="live";
+  const live = useAuth((s) => s.mode) === "live";
+  const defaultEntry = IS_DEV ? "/demo" : "/login";
+
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to={import.meta.env.DEV ? "/demo" : "/login"} replace />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/set-password" element={<Login />} />
-      <Route path="/t/:token" element={<LiveDining />} />
-      <Route path="/receipt/:token" element={<LiveReceipt />} />
-      <Route path="/demo" element={<DemoGate />} />
+    <QueryClientProvider client={queryClient}>
+    <Suspense fallback={<RouteLoading />}>
+      <Routes>
+        <Route path="/" element={<Navigate to={defaultEntry} replace />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/set-password" element={<Login />} />
+        <Route path="/t/:token" element={<LiveQrEntryRedirect />} />
+        <Route path="/receipt/:token" element={<LiveReceipt />} />
+        {IS_DEV ? (
+          <Route path="/demo" element={<DemoGate />} />
+        ) : (
+          <Route path="/demo" element={<Navigate to="/login" replace />} />
+        )}
 
-      {/* Owner (desktop) */}
-      <Route path="/owner" element={<StaffGate admin><OwnerLayout /></StaffGate>}>
-        <Route index element={<Navigate to="/owner/dashboard" replace />} />
-        <Route path="dashboard" element={<OwnerDashboard />} />
-        <Route path="floor" element={<Floor />} />
-        <Route path="orders" element={<Orders />} />
-        <Route path="menu" element={<Menu />} />
-        <Route path="team" element={<Team />} />
-        <Route path="billing" element={<Billing />} />
-        <Route path="reports" element={live?<ReportsLive/>:<Reports/>} />
-        <Route path="shifts" element={<ShiftManagement/>}/>
-        <Route path="settings" element={<DeferredLive><Settings /></DeferredLive>} />
-      </Route>
+        {/* Owner (desktop) */}
+        <Route
+          path="/owner"
+          element={
+            <StaffGate admin>
+              <OwnerLayout />
+            </StaffGate>
+          }
+        >
+          <Route index element={<Navigate to="/owner/dashboard" replace />} />
+          <Route path="dashboard" element={<OwnerDashboard />} />
+          <Route path="floor" element={<Floor />} />
+          <Route path="reservations" element={<Reservations />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="menu" element={<Menu />} />
+          <Route path="team" element={<Team />} />
+          <Route path="billing" element={<Billing />} />
+          <Route path="payments" element={<Payments />} />
+          <Route path="reports" element={live ? <ReportsLive /> : <Reports />} />
+          <Route path="customers" element={<CustomersPage />} />
+          <Route path="customers/:id" element={<CustomerDetailPage />} />
+          <Route path="shifts" element={<ShiftManagement />} />
+          <Route
+            path="settings"
+            element={
+              <DeferredLive>
+                <Settings />
+              </DeferredLive>
+            }
+          />
+        </Route>
 
-      {/* Kitchen */}
-      <Route path="/kitchen/orders" element={live?<StaffGate admin><KitchenLive/></StaffGate>:<KitchenOrders/>} />
-      <Route path="/kitchen" element={<Navigate to="/kitchen/orders" replace />} />
+        {/* Kitchen */}
+        <Route
+          path="/kitchen/orders"
+          element={
+            live ? (
+              <StaffGate kitchen>
+                <KitchenLive />
+              </StaffGate>
+            ) : (
+              <KitchenOrders />
+            )
+          }
+        />
+        <Route path="/kitchen" element={<Navigate to="/kitchen/orders" replace />} />
 
-      <Route path="/cashier" element={<StaffGate><CashierLive/></StaffGate>}/>
-      <Route path="/waiter/shifts" element={<StaffGate><ShiftManagement/></StaffGate>}/>
-      {/* Waiter (mobile) */}
-      <Route path="/waiter/home" element={<StaffGate><WaiterHome /></StaffGate>} />
-      <Route path="/waiter/tables" element={<StaffGate><WaiterTables /></StaffGate>} />
-      <Route path="/waiter/tables/:tableId" element={<StaffGate><AssignedTableGate><WaiterTableService /></AssignedTableGate></StaffGate>} />
-      <Route path="/waiter/requests" element={<StaffGate><WaiterRequests /></StaffGate>} />
-      <Route path="/waiter/onboarding" element={<WaiterOnboarding />} />
-      <Route path="/waiter/profile" element={<StaffGate><WaiterProfile /></StaffGate>} />
-      <Route path="/waiter" element={<Navigate to="/waiter/home" replace />} />
+        <Route
+          path="/cashier"
+          element={
+            <StaffGate>
+              <CashierLive />
+            </StaffGate>
+          }
+        />
+        <Route
+          path="/waiter/shifts"
+          element={
+            <StaffGate>
+              <WaiterShifts />
+            </StaffGate>
+          }
+        />
 
-      {/* Guest (mobile) */}
-      <Route path="/guest/t/:tableCode" element={<GuestMenu />} />
-      <Route path="/guest/t/:tableCode/item/:itemId" element={<DishCustomize />} />
-      <Route path="/guest/t/:tableCode/cart" element={<GuestCart />} />
-      <Route path="/guest/t/:tableCode/orders" element={<GuestOrders />} />
-      <Route path="/guest/t/:tableCode/games" element={<GamesHubPage />} />
-      <Route path="/guest/t/:tableCode/games/join" element={<JoinRoomPage />} />
-      <Route path="/guest/t/:tableCode/games/:gameId" element={<GameFlowPage />} />
-      <Route path="/guest/t/:tableCode/bill" element={<GuestBill />} />
-      <Route path="/guest/book" element={<GuestBook />} />
-      <Route path="/guest" element={<Navigate to="/guest/book" replace />} />
+        {/* Waiter (mobile) */}
+        <Route
+          path="/waiter/home"
+          element={
+            <StaffGate>
+              <WaiterHome />
+            </StaffGate>
+          }
+        />
+        <Route
+          path="/waiter/tables"
+          element={
+            <StaffGate>
+              <WaiterTables />
+            </StaffGate>
+          }
+        />
+        <Route
+          path="/waiter/tables/:tableId"
+          element={
+            <StaffGate>
+              <AssignedTableGate>
+                <WaiterTableService />
+              </AssignedTableGate>
+            </StaffGate>
+          }
+        />
+        <Route
+          path="/waiter/requests"
+          element={
+            <StaffGate>
+              <WaiterRequests />
+            </StaffGate>
+          }
+        />
+        <Route path="/waiter/onboarding" element={<WaiterOnboarding />} />
+        <Route
+          path="/waiter/profile"
+          element={
+            <StaffGate>
+              <WaiterProfile />
+            </StaffGate>
+          }
+        />
+        <Route path="/waiter" element={<Navigate to="/waiter/home" replace />} />
 
-      {/* Premium QR ordering experience */}
-      <Route path="/qr/:restaurantSlug/:tableToken" element={<QrSessionLayout />}>
-        <Route index element={<QrWelcomePage />} />
-        <Route path="menu" element={<QrMenuPage />} />
-        <Route path="menu/:itemId" element={<QrDishPage />} />
-        <Route path="search" element={<QrSearchPage />} />
-        <Route path="cart" element={<QrCartPage />} />
-        <Route path="checkout" element={<QrCheckoutPage />} />
-        <Route path="orders" element={<QrOrdersPage />} />
-        <Route path="order/:orderId" element={<QrOrderTrackingPage />} />
-        <Route path="order/:orderId/confirmed" element={<QrOrderConfirmedPage />} />
-        <Route path="rewards" element={<QrRewardsPage />} />
-        <Route path="bill" element={<QrBillPage />} />
-        <Route path="pay" element={<QrPaymentPage />} />
-        <Route path="pay/result/:paymentId" element={<QrPaymentResultPage />} />
-      </Route>
-      <Route path="/qr" element={<QrEntryPage />} />
+        {/* Legacy /guest/t/* routes redirected safely to canonical /qr/* (Task D) */}
+        <Route path="/guest/t/:tableCode" element={<LegacyGuestRedirect />} />
+        <Route path="/guest/t/:tableCode/item/:itemId" element={<LegacyGuestRedirect subpath="item" />} />
+        <Route path="/guest/t/:tableCode/cart" element={<LegacyGuestRedirect subpath="cart" />} />
+        <Route path="/guest/t/:tableCode/orders" element={<LegacyGuestRedirect subpath="orders" />} />
+        <Route path="/guest/t/:tableCode/bill" element={<LegacyGuestRedirect subpath="bill" />} />
+        {/* Table Games remain reachable under /guest/t/:tableCode/games */}
+        <Route path="/guest/t/:tableCode/games" element={<GamesHubPage />} />
+        <Route path="/guest/t/:tableCode/games/join" element={<JoinRoomPage />} />
+        <Route path="/guest/t/:tableCode/games/:gameId" element={<GameFlowPage />} />
+        <Route path="/guest/book" element={<GuestBook />} />
+        <Route path="/guest" element={<Navigate to="/guest/book" replace />} />
 
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        {/* Canonical QR ordering experience */}
+        <Route
+          path="/qr"
+          element={
+            <MotionConfig reducedMotion="user">
+              <QrAppShell />
+            </MotionConfig>
+          }
+        >
+          <Route index element={<QrHomePage />} />
+          <Route path=":restaurantSlug/:tableToken" element={<QrEntryPage />} />
+          <Route path="t/:token" element={<QrEntryPage />} />
+          <Route path="menu" element={<QrMenuPage />} />
+          <Route path="search" element={<QrSearchPage />} />
+          <Route path="item/:id" element={<QrItemDetailPage />} />
+          <Route path="cart" element={<QrCartPage />} />
+          <Route path="review" element={<QrReviewPage />} />
+          <Route path="orders" element={<QrOrdersPage />} />
+          <Route path="bill" element={<QrBillPage />} />
+          <Route path="payment/status" element={<QrPaymentStatusPage />} />
+          <Route path="*" element={<Navigate to="/qr" replace />} />
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+    </QueryClientProvider>
   );
 }

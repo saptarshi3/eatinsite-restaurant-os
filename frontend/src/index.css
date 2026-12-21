@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -21,7 +21,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #e85d04;
+    outline: 2px solid #2563eb;
     outline-offset: 2px;
   }
 
@@ -40,101 +40,104 @@
 @layer components {
   /* ---------- status chips ---------- */
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium;
   }
   .chip-red {
-    @apply chip bg-coral-100 text-coral-600;
+    @apply chip bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200/80;
   }
   .chip-green {
-    @apply chip bg-mint-100 text-mint-700;
+    @apply chip bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80;
   }
   .chip-blue {
-    @apply chip bg-blue-50 text-blue-700;
+    @apply chip bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/80;
+  }
+  .chip-indigo {
+    @apply chip bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200/80;
   }
   .chip-purple {
-    @apply chip bg-violet-50 text-violet-700;
+    @apply chip bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-200/80;
   }
   .chip-amber {
-    @apply chip bg-amber-50 text-amber-700;
+    @apply chip bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200/80;
   }
   .chip-orange {
-    @apply chip bg-brand-100 text-brand-800;
+    @apply chip bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/80;
   }
   .chip-neutral {
-    @apply chip bg-cream-200 text-ink-500;
+    @apply chip bg-cream-100 text-ink-600 ring-1 ring-inset ring-line;
   }
 
   /* ---------- surfaces ---------- */
   .card {
-    @apply rounded-3xl border border-line/80 bg-white shadow-card;
+    @apply rounded-xl border border-line bg-white;
   }
   .card-soft {
-    @apply rounded-3xl bg-white/70 ring-1 ring-line/70;
+    @apply rounded-xl border border-line/70 bg-cream-50;
   }
   .gradient-warm {
-    background-image: linear-gradient(135deg, #ff9a57 0%, #fb7185 55%, #f4657a 100%);
+    background-color: #1D4ED8;
   }
   .gradient-ink {
-    background-image: linear-gradient(150deg, #2c221b 0%, #171210 100%);
+    background-color: #14161A;
   }
 
   /* ---------- typography roles ---------- */
   .eyebrow {
-    @apply text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink-400;
+    @apply text-xs font-medium text-ink-500;
   }
   .page-title {
-    @apply text-[26px] font-extrabold leading-tight tracking-[-0.02em] md:text-[32px];
+    @apply text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink-900;
   }
   .section-title {
-    @apply text-lg font-extrabold tracking-[-0.01em];
+    @apply text-[15px] font-semibold tracking-[-0.01em] text-ink-900;
   }
   .muted {
     @apply text-sm text-ink-500;
   }
   .num {
-    @apply font-extrabold tracking-[-0.03em] tabular-nums;
+    @apply font-semibold tracking-[-0.02em] tabular-nums;
   }
 
   /* ---------- buttons ---------- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition duration-200 ease-smooth disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn gradient-warm text-white shadow-[0_10px_24px_-12px_rgba(244,101,122,0.75)] hover:brightness-[1.04] active:brightness-95;
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800;
   }
   .btn-dark {
     @apply btn bg-ink-900 text-white hover:bg-ink-800;
   }
   .btn-outline {
-    @apply btn border border-line bg-white text-ink-900 hover:border-ink-300 hover:bg-cream-50;
+    @apply btn border border-line bg-white text-ink-800 hover:border-ink-300 hover:bg-cream-50;
   }
   .btn-ghost {
-    @apply btn text-ink-700 hover:bg-cream-200;
+    @apply btn text-ink-600 hover:bg-cream-100 hover:text-ink-900;
   }
   .btn-danger {
-    @apply btn bg-coral-600 text-white hover:bg-coral-500;
+    @apply btn bg-rose-600 text-white hover:bg-rose-700;
   }
   .btn-sm {
-    @apply px-3 py-1.5 text-xs;
+    @apply px-2.5 py-1.5 text-xs;
   }
 
   /* ---------- inputs ---------- */
   .input {
-    @apply w-full rounded-2xl border border-line bg-cream-50 px-4 py-3 text-sm font-medium text-ink-900 placeholder:font-medium placeholder:text-ink-400 transition focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100;
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm font-normal text-ink-900 placeholder:text-ink-400 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100;
   }
   .field-label {
-    @apply text-[13px] font-bold text-ink-800;
+    @apply text-[13px] font-medium text-ink-700;
   }
 
   /* ---------- navigation ---------- */
   .nav-link {
-    @apply flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-cream-100 hover:text-ink-900;
+    @apply flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-ink-600 transition-colors hover:bg-cream-100 hover:text-ink-900;
   }
   .nav-link-active {
-    @apply bg-brand-50 text-brand-800 hover:bg-brand-50 hover:text-brand-800;
+    @apply bg-brand-50 text-brand-700 hover:bg-brand-50 hover:text-brand-700;
   }
   .nav-group-label {
-    @apply px-3.5 pb-2 pt-5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-ink-400;
+    @apply px-3 pb-1.5 pt-4 text-[11px] font-medium text-ink-500;
   }
 }
 
@@ -145,10 +148,10 @@
   display: none;
 }
 
-/* thin, warm scrollbars */
+/* thin, neutral scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #ddd2c6 transparent;
+  scrollbar-color: #cbd0da transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
@@ -156,7 +159,7 @@
 }
 *::-webkit-scrollbar-thumb {
   border-radius: 9999px;
-  background-color: #ddd2c6;
+  background-color: #cbd0da;
 }
 
 /* ==========================================================================

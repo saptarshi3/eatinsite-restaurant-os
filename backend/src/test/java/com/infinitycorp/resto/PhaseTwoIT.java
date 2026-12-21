@@ -47,6 +47,7 @@ class PhaseTwoIT {
  @Autowired com.infinitycorp.resto.billing.service.ReceiptPdf pdf;
  @Autowired com.infinitycorp.resto.staff.service.ShiftService shifts;
  @Autowired com.infinitycorp.resto.reports.ReportService reports;
+ @Autowired com.infinitycorp.resto.reports.DashboardService dashboards;
  @Autowired AuthService auth;
  @Autowired com.infinitycorp.resto.realtime.PushDelivery push;
  @Autowired com.infinitycorp.resto.realtime.SocketAuth socketAuth;
@@ -62,6 +63,163 @@ class PhaseTwoIT {
  }
  AuthUser user(UUID rid,Role role){UUID id=UUID.randomUUID();db.update("INSERT INTO app_user(id,restaurant_id,role,full_name,email,phone,password_hash,status) VALUES (?,?,?,?,?,?,?,'ACTIVE')",id,rid,role.name(),"Test "+role,id+"@example.invalid","+"+Long.toString(Math.abs(id.getMostSignificantBits())).substring(0,14),passwords.encode("Phase-Two-Password-123!"));return new AuthUser(id,rid,role);}
  OrderDtos.Order order(Fixture f){return orders.place(f.guest(),UUID.randomUUID().toString(),List.of(new OrderDtos.Line(f.dish(),1,null,10000L),new OrderDtos.Line(f.dish(),1,"second",10000L)),null);}
+ @Test void guestOrderRetriesRequireTheOriginalPayloadAndIgnoreLineOrdering(){
+  var f=fixture();String key=UUID.randomUUID().toString();
+  var a=new OrderDtos.Line(f.dish(),1,"No salt",10000L);
+  var b=new OrderDtos.Line(f.dish(),2,"Extra hot",10000L);
+  var placed=orders.place(f.guest(),key,List.of(a,b),null);
+  assertThat(orders.place(f.guest(),key,List.of(b,a),null).id()).isEqualTo(placed.id());
+  assertThatThrownBy(()->orders.place(f.guest(),key,List.of(a),null)).isInstanceOf(AppException.class).hasMessageContaining("payload");
+  assertThatThrownBy(()->orders.place(f.guest(),key,List.of(a,new OrderDtos.Line(f.dish(),2,"Changed",10000L)),null)).isInstanceOf(AppException.class);
+  assertThat(db.queryForObject("SELECT count(*) FROM customer_order WHERE session_id=?",Long.class,f.guest().sessionId())).isEqualTo(1);
+ }
+ @Test void legacyOrderRetriesComparePersistedSnapshotsWithoutRepricing(){
+  var f=fixture();String key=UUID.randomUUID().toString();var request=List.of(new OrderDtos.Line(f.dish(),1,"No salt",10000L));
+  var placed=orders.place(f.guest(),key,request,null);
+  db.update("UPDATE customer_order SET request_payload=NULL WHERE id=?",placed.id());
+  db.update("UPDATE menu_item SET price_paise=12000 WHERE id=?",f.dish());
+  assertThat(orders.place(f.guest(),key,request,null).id()).isEqualTo(placed.id());
+  assertThatThrownBy(()->orders.place(f.guest(),key,List.of(new OrderDtos.Line(f.dish(),2,"No salt",10000L)),null)).isInstanceOf(AppException.class);
+ }
+ @Test void checkoutKeysReusePendingAndTerminalResultsAndRejectDifferentAmounts(){
+  var f=fixture();order(f);billing.request(f.guest());String key=UUID.randomUUID().toString();
+  var first=online.startIdempotent(f.guest(),5000L,null,key);
+  assertThat(online.startIdempotent(f.guest(),5000L,null,key).paymentId()).isEqualTo(first.paymentId());
+  assertThatThrownBy(()->online.startIdempotent(f.guest(),6000L,null,key)).isInstanceOf(AppException.class);
+  String alias=UUID.randomUUID().toString();
+  assertThat(online.startIdempotent(f.guest(),5000L,null,alias).paymentId()).isEqualTo(first.paymentId());
+  online.simulate(f.guest(),first.paymentId(),false);
+  assertThat(online.startIdempotent(f.guest(),5000L,null,key).paymentId()).isEqualTo(first.paymentId());
+  assertThat(online.startIdempotent(f.guest(),5000L,null,alias).paymentId()).isEqualTo(first.paymentId());
+  assertThat(db.queryForObject("SELECT count(*) FROM payment WHERE bill_id=?",Long.class,billing.guest(f.guest()).id())).isEqualTo(1);
+  assertThatThrownBy(()->online.startIdempotent(f.guest(),5000L,null,"bad")).isInstanceOf(AppException.class);
+ }
+ @Test void liveGuestCartQuoteKitchenBillAndVerifiedReceiptJourney() throws Exception {
+  var f=fixture();String token=tokens.issue(f.guest());var json=new com.fasterxml.jackson.databind.ObjectMapper();
+  assertThat(guestHttp("GET","/api/session/cart",null,null,null).statusCode()).isEqualTo(401);
+  String cartBody=json.writeValueAsString(Map.of("qty",2,"notes","No salt","expectedUnitPricePaise",10000));
+  assertThat(guestHttp("PUT","/api/session/cart/items/"+f.dish(),cartBody,token,null).statusCode()).isEqualTo(200);
+  String lines=guestHttp("GET","/api/session/cart",null,token,null).body();String body="{\"items\":"+lines+"}";
+  var quote=guestHttp("POST","/api/session/orders/quote",body,token,null);assertThat(quote.statusCode()).isEqualTo(200);assertThat(json.readTree(quote.body()).path("totalPaise").asLong()).isEqualTo(21000);
+  String key=UUID.randomUUID().toString();var placed=guestHttp("POST","/api/session/orders",body,token,key);assertThat(placed.statusCode()).isEqualTo(201);
+  UUID orderId=UUID.fromString(json.readTree(placed.body()).path("id").asText());
+  assertThat(guestHttp("POST","/api/session/orders",body,token,key).body()).isEqualTo(placed.body());
+  assertThat(guestHttp("POST","/api/session/orders",body.replace("No salt","Changed"),token,key).statusCode()).isEqualTo(409);
+  assertThat(guestHttp("GET","/api/session/cart",null,token,null).body()).isEqualTo("[]");
+  assertThat(kitchen.queue(f.owner()).toString()).contains(orderId.toString());
+  var item=orders.history(f.guest()).getFirst().items().getFirst();
+  for(var status:List.of(OrderDtos.Status.ACCEPTED,OrderDtos.Status.PREPARING,OrderDtos.Status.READY))kitchen.item(f.owner(),item.id(),status);
+  assertThat(guestHttp("GET","/api/session/orders",null,token,null).body()).contains("READY");
+  assertThat(guestHttp("POST","/api/session/service-requests","{\"type\":\"CALL_WAITER\",\"message\":\"Assistance please\"}",token,null).statusCode()).isEqualTo(200);
+  assertThat(guestHttp("POST","/api/session/bill/request",null,token,null).statusCode()).isEqualTo(200);
+  var checkout=guestHttp("POST","/api/session/payments/start","{}",token,UUID.randomUUID().toString());assertThat(checkout.statusCode()).isEqualTo(200);
+  UUID payment=UUID.fromString(json.readTree(checkout.body()).path("paymentId").asText());
+  assertThat(guestHttp("GET","/api/session/payments",null,token,null).body()).contains("PENDING");
+  assertThat(guestHttp("POST","/api/webhooks/payment","{}",null,null).statusCode()).isEqualTo(401);
+  online.simulate(f.guest(),payment,true);
+  assertThat(guestHttp("GET","/api/session/payments",null,token,null).body()).contains("SUCCEEDED");
+  var bill=billing.guest(f.guest());assertThat(bill.status()).isEqualTo("PAID");assertThat(bill.duePaise()).isZero();
+  String receipt=bill.receiptUrl().substring(bill.receiptUrl().lastIndexOf('/')+1);
+  assertThat(guestHttp("GET","/api/public/receipts/"+receipt,null,null,null).body()).contains(bill.invoiceNo());
+  var pdfRequest=HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/api/public/receipts/"+receipt+"/pdf")).GET().build();
+  var pdfResponse=HttpClient.newHttpClient().send(pdfRequest,HttpResponse.BodyHandlers.ofByteArray());assertThat(pdfResponse.statusCode()).isEqualTo(200);assertThat(new String(pdfResponse.body(),0,4,java.nio.charset.StandardCharsets.US_ASCII)).isEqualTo("%PDF");
+ }
+ @Test void guestRateLimitsTenantIsolationAndConcurrentReplay() throws Exception {
+  var f=fixture();var other=fixture();String token=tokens.issue(f.guest());
+  assertThat(guestHttp("PUT","/api/session/cart/items/"+other.dish(),"{\"qty\":1}",token,null).statusCode()).isEqualTo(404);
+  String key=UUID.randomUUID().toString();var lines=List.of(new OrderDtos.Line(f.dish(),1,null,10000L));
+  try(var executor=Executors.newFixedThreadPool(2)){
+   var a=executor.submit(()->orders.place(f.guest(),key,lines,null));var b=executor.submit(()->orders.place(f.guest(),key,lines,null));assertThat(a.get(10,TimeUnit.SECONDS).id()).isEqualTo(b.get(10,TimeUnit.SECONDS).id());
+  }
+  for(int n=0;n<30;n++)assertThat(guestHttp("POST","/api/session/heartbeat",null,token,null).statusCode()).isEqualTo(200);
+  var denied=guestHttp("POST","/api/session/heartbeat",null,token,null);assertThat(denied.statusCode()).isEqualTo(429);assertThat(denied.body()).contains("RATE_LIMITED").doesNotContain(token);
+  assertThat(guestHttp("POST","/api/session/heartbeat",null,tokens.issue(other.guest()),null).statusCode()).isEqualTo(200);
+ }
+ private HttpResponse<String> guestHttp(String method,String path,String body,String token,String key)throws Exception{
+  var request=HttpRequest.newBuilder(URI.create("http://localhost:"+port+path)).method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body));
+  if(body!=null)request.header("Content-Type","application/json");if(token!=null)request.header("X-Session-Token",token);if(key!=null)request.header("Idempotency-Key",key);
+  return HttpClient.newHttpClient().send(request.build(),HttpResponse.BodyHandlers.ofString());
+ }
+ @Test void guestSocketRejectsStaffSubscriptionsAndClientPublishing() throws Exception {
+  var f=fixture();String guest=tokens.issue(f.guest());
+  for(String forbidden:List.of("SUBSCRIBE\nid:forbidden\ndestination:/topic/restaurant."+f.owner().restaurantId()+".orders\n\n\u0000","SEND\ndestination:/app/orders\n\n{}\u0000")){
+   var frames=new LinkedBlockingQueue<String>();
+   var listener=new WebSocket.Listener(){StringBuilder body=new StringBuilder();public void onOpen(WebSocket socket){socket.request(1);}public CompletionStage<?> onText(WebSocket socket,CharSequence text,boolean last){body.append(text);if(last){frames.add(body.toString());body.setLength(0);}socket.request(1);return null;}};
+   var socket=HttpClient.newHttpClient().newWebSocketBuilder().header("Origin","http://localhost:5173").buildAsync(URI.create("ws://localhost:"+port+"/ws"),listener).get(5,TimeUnit.SECONDS);
+   try{
+    socket.sendText("CONNECT\naccept-version:1.2\nheart-beat:0,0\nX-Session-Token:"+guest+"\n\n\u0000",true).join();
+    assertThat(frames.poll(5,TimeUnit.SECONDS)).startsWith("CONNECTED");
+    socket.sendText(forbidden,true).join();assertThat(frames.poll(5,TimeUnit.SECONDS)).startsWith("ERROR");
+   }finally{socket.abort();}
+  }
+ }
+ @Test void runtimeCanPersistCheckoutReplayWithoutAdministrativePrivileges(){
+  var f=fixture();order(f);billing.request(f.guest());var pending=online.startShare(f.guest(),5000L,null);String key=UUID.randomUUID().toString();
+  var tx=new org.springframework.transaction.support.TransactionTemplate(transactions);
+  var result=tx.execute(status->{
+   db.execute("SET LOCAL ROLE resto_runtime");
+   assertThat(db.queryForObject("SELECT has_table_privilege(current_user,'guest_checkout_request','UPDATE')",Boolean.class)).isFalse();
+   assertThat(db.queryForObject("SELECT has_table_privilege(current_user,'guest_checkout_request','DELETE')",Boolean.class)).isFalse();
+   return online.startIdempotent(f.guest(),5000L,null,key);
+  });
+  assertThat(result.paymentId()).isEqualTo(pending.paymentId());assertThat(online.startIdempotent(f.guest(),5000L,null,key).paymentId()).isEqualTo(pending.paymentId());
+ }
+ @Test void dashboardReconcilesRetainedPaymentsCategoriesAndActiveSessions(){
+  var f=fixture();order(f);var bill=billing.guest(f.guest());
+  UUID category=menu.category(f.owner(),null,new MenuDtos.CategoryRequest("Desserts",1,true));
+  UUID dish=menu.item(f.owner(),null,new MenuDtos.ItemRequest(category,"Dessert","Fresh",5000L,500,MenuDtos.VegType.VEG,1,MenuDtos.Nutrient.NONE,"",10,0));
+  orders.place(f.guest(),UUID.randomUUID().toString(),List.of(new OrderDtos.Line(dish,1,null,5000L)),null);
+  var other=fixture();order(other);var foreignBill=billing.guest(other.guest());
+  UUID payment=UUID.randomUUID();
+  db.update("INSERT INTO payment(id,restaurant_id,bill_id,method,amount_paise,status,paid_at) VALUES (?,?,?,'ONLINE',5000,'SUCCEEDED',now())",payment,f.owner().restaurantId(),bill.id());
+  db.update("INSERT INTO payment(restaurant_id,bill_id,method,amount_paise,status,paid_at) VALUES (?,?,'CASH',1000,'SUCCEEDED',now()),(?,?,'CARD',2000,'PENDING',NULL),(?,?,'CASH',99999,'SUCCEEDED',now())",f.owner().restaurantId(),bill.id(),f.owner().restaurantId(),bill.id(),other.owner().restaurantId(),foreignBill.id());
+  db.update("INSERT INTO payment_refund(restaurant_id,payment_id,amount_paise,reason,idempotency_key,status,requested_by) VALUES (?,?,500,'fixture',?,'SUCCEEDED',?)",f.owner().restaurantId(),payment,UUID.randomUUID().toString(),f.owner().userId());
+  var current=dashboards.summary(f.owner(),null,null);
+  assertThat(current.grossCapturedPaise()).isEqualTo(6000);assertThat(current.refundedPaise()).isEqualTo(500);assertThat(current.collectedPaise()).isEqualTo(5500);
+  assertThat(current.categories()).extracting(com.infinitycorp.resto.reports.DashboardSummary.Category::name).containsExactlyInAnyOrder("Mains","Desserts");
+  assertThat(current.categories().stream().mapToLong(com.infinitycorp.resto.reports.DashboardSummary.Category::collectedPaise).sum()).isEqualTo(5500);
+  assertThat(current.sections()).singleElement().satisfies(section->{assertThat(section.section()).isEqualTo("Main");assertThat(section.active()).isEqualTo(1);});
+  assertThat(current.activity()).anyMatch(e->e.kind().equals("NEW_ORDER"));
+  assertThat(current.activity()).noneMatch(e->e.id().contains(foreignBill.id().toString()));
+  assertThatThrownBy(()->dashboards.summary(f.waiter(),null,null)).isInstanceOf(AppException.class);
+  assertThatThrownBy(()->dashboards.summary(f.owner(),LocalDate.now().minusDays(400),LocalDate.now())).isInstanceOf(AppException.class);
+  db.update("UPDATE table_session SET status='CLOSED',closed_at=now() WHERE id=? AND restaurant_id=?",f.guest().sessionId(),f.owner().restaurantId());
+  var closed=dashboards.summary(f.owner(),null,null);
+  assertThat(closed.activeTables()).isZero();assertThat(closed.runningOutstandingPaise()).isZero();assertThat(closed.collectedPaise()).isEqualTo(5500);
+ }
+ @Test void batchPaymentsAreBoundedTenantScopedAndIncludeRefundTotals() throws Exception {
+  var f=fixture();order(f);var first=billing.guest(f.guest());
+  var table=tables.save(f.owner(),null,new TableDtos.Request(2,4,"Patio"));
+  String qr=db.queryForObject("SELECT qr_token FROM dining_table WHERE id=?",String.class,table);
+  var guest=tokens.parse(sessions.scanOnce(qr,null).guestToken());
+  orders.place(guest,UUID.randomUUID().toString(),List.of(new OrderDtos.Line(f.dish(),1,null,10000L)),null);
+  var second=billing.guest(guest);
+  assertThat(first.createdAt()).isNotNull();assertThat(first.paidAt()).isNull();
+  UUID payment=UUID.randomUUID();
+  db.update("INSERT INTO payment(id,restaurant_id,bill_id,method,amount_paise,status,paid_at) VALUES (?,?,?,'ONLINE',5000,'SUCCEEDED',now())",payment,f.owner().restaurantId(),first.id());
+  db.update("INSERT INTO payment(restaurant_id,bill_id,method,amount_paise,status,paid_at) VALUES (?,?,'CASH',1000,'SUCCEEDED',now()),(?,?,'CARD',2000,'PENDING',NULL)",f.owner().restaurantId(),first.id(),f.owner().restaurantId(),second.id());
+  db.update("INSERT INTO payment_refund(restaurant_id,payment_id,amount_paise,reason,idempotency_key,status,requested_by) VALUES (?,?,500,'fixture',?,'SUCCEEDED',?),(?,?,250,'fixture',?,'PENDING',?)",f.owner().restaurantId(),payment,UUID.randomUUID().toString(),f.owner().userId(),f.owner().restaurantId(),payment,UUID.randomUUID().toString(),f.owner().userId());
+  var rows=billing.paymentsForBills(f.cashier(),List.of(first.id(),second.id(),first.id()));
+  assertThat(rows).hasSize(3);assertThat(rows).filteredOn(p->p.id().equals(payment)).singleElement().satisfies(p->{assertThat(p.refundedPaise()).isEqualTo(500);assertThat(p.paidAt()).isNotNull();});
+  assertThat(billing.paymentsForBills(f.owner(),List.of())).isEmpty();
+  assertThat(billing.paymentsForBills(f.waiter(),List.of(first.id()))).hasSize(2);
+  assertThatThrownBy(()->billing.paymentsForBills(f.waiter(),List.of(second.id()))).isInstanceOf(AppException.class);
+  var other=fixture();order(other);var otherBill=billing.guest(other.guest());
+  assertThatThrownBy(()->billing.paymentsForBills(f.owner(),List.of(first.id(),otherBill.id()))).isInstanceOf(AppException.class);
+  assertThatThrownBy(()->billing.paymentsForBills(f.owner(),List.of(UUID.randomUUID()))).isInstanceOf(AppException.class);
+  assertThatThrownBy(()->billing.paymentsForBills(f.owner(),Collections.nCopies(101,first.id()))).isInstanceOf(AppException.class);
+  String access=auth.login(f.email(),"Phase-Two-Password-123!").accessToken();
+  assertThat(responseStatus("/api/bills/payments?billIds="+first.id()+","+second.id(),access)).isEqualTo(200);
+  assertThat(responseStatus("/api/bills/payments?billIds=invalid",access)).isEqualTo(400);
+  assertThat(responseStatus("/api/bills/payments?billIds="+otherBill.id(),access)).isEqualTo(404);
+  assertThat(responseStatus("/api/bills/payments",access)).isEqualTo(200);
+  assertThat(responseStatus("/api/bills/payments",null)).isEqualTo(401);
+ }
+ private int responseStatus(String path,String access) throws Exception {
+  var request=HttpRequest.newBuilder(URI.create("http://localhost:"+port+path)).GET();
+  if(access!=null)request.header("Authorization","Bearer "+access);
+  return HttpClient.newHttpClient().send(request.build(),HttpResponse.BodyHandlers.discarding()).statusCode();
+ }
  @Test void kitchenSplitsImmutableRevisionAndRollback()throws Exception {
   var f=fixture();var o=order(f);assertThatThrownBy(()->kitchen.queue(f.waiter())).isInstanceOf(AppException.class);
   kitchen.item(f.owner(),o.items().getFirst().id(),OrderDtos.Status.ACCEPTED);assertThatThrownBy(()->kitchen.item(f.owner(),o.items().getFirst().id(),OrderDtos.Status.SERVED)).isInstanceOf(AppException.class);

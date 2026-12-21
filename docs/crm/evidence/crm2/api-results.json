@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "visits": 1,
+    "orders": 2,
+    "bills": 1,
+    "billValuePaise": 50000,
+    "grossCapturedPaise": 50000,
+    "refundedPaise": 10000,
+    "retainedPaise": 40000,
+    "outstandingPaise": 0,
+    "averageBillValuePaise": 50000,
+    "firstVisitAt": "2026-12-21T08:46:26.384020Z",
+    "lastVisitAt": "2026-12-21T08:46:26.384020Z"
+  },
+  "originalVisitsAfterCorrection": 0,
+  "preservedAttributionEvents": 2,
+  "phoneVerified": true,
+  "loyaltyEnrolled": false,
+  "consentsUnchanged": true
+}

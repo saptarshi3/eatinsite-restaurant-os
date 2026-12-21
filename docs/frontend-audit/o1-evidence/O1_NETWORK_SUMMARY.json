@@ -1,0 +1,82 @@
+{
+  "environment": "Private Brave DevTools Network panel; production preview; disposable O.1 fixture",
+  "publicQr": {
+    "paths": [
+      "/api/public/t/[redacted]",
+      "/api/session/menu"
+    ],
+    "staffRefreshRequests": 0,
+    "socketFilter": {
+      "matching": 0,
+      "totalRecorded": 26
+    }
+  },
+  "publicReceipt": {
+    "paths": [
+      "/api/public/receipts/[redacted]"
+    ],
+    "staffRefreshRequests": 0
+  },
+  "staffInitial": {
+    "sanitizedPathsObserved": [
+      "/api/auth/me",
+      "/api/admin/dashboard/summary",
+      "/api/tables",
+      "/api/admin/menu-categories",
+      "/api/orders",
+      "/api/admin/staff",
+      "/api/bills",
+      "/api/service-requests",
+      "/api/bills/payments?billIds=[redacted]",
+      "/api/admin/dashboard/summary"
+    ],
+    "batchPaymentRequestsObserved": 1
+  },
+  "kitchen": {
+    "socketFilter": {
+      "matching": 1,
+      "totalRecorded": 84
+    },
+    "directKitchenEndpointFilter": {
+      "matching": 0,
+      "totalRecorded": 98
+    },
+    "collectionPaymentFilter": {
+      "matching": 10,
+      "totalRecorded": 105
+    },
+    "legacySingleBillPaymentFilter": {
+      "matching": 0,
+      "totalRecorded": 119
+    }
+  },
+  "cashier": {
+    "collapsedShareFilter": {
+      "matching": 0,
+      "totalRecorded": 15
+    },
+    "selectedShareFirstFilter": {
+      "matching": 1,
+      "totalRecorded": 21
+    },
+    "selectedShareLaterFilter": {
+      "matching": 3,
+      "totalRecorded": 33
+    },
+    "observedDistinctSelectedBillPaths": 1,
+    "shareFilterAtClose": {
+      "matching": 4,
+      "totalRecorded": 39
+    },
+    "shareFilterAfterCloseAndFurtherPolling": {
+      "matching": 4,
+      "totalRecorded": 59
+    }
+  },
+  "billingCorrectedOutstandingDisplayed": true,
+  "notes": [
+    "Counts are actual DevTools filter snapshots at successive points, not a common fixed observation interval.",
+    "The socket-only filter is authoritative because unfiltered accessibility rows are virtualized.",
+    "Request-header values, printed QR and receipt tokens, and internal IDs are omitted."
+  ]
+}

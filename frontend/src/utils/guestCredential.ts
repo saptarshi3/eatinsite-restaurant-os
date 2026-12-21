@@ -9,11 +9,15 @@ export function clearGuest(expected?: string) {
   if (existed && typeof window !== "undefined") window.dispatchEvent(new Event("restaurant-guest-ended"));
   return true;
 }
-if (typeof window !== 'undefined') {
-  try { for (let i = sessionStorage.length - 1; i >= 0; i--) {
-    const key = sessionStorage.key(i);
-    if (key?.startsWith('restaurant-guest:')) sessionStorage.removeItem(key);
+export function purgeLegacyGuest(storage: Storage) {
+  for (let i = storage.length - 1; i >= 0; i--) {
+    const key = storage.key(i);
+    if (key?.startsWith('restaurant-guest:')) storage.removeItem(key);
   }
-  } catch { /* Memory credentials also work when browser storage is unavailable. */ }
-  window.addEventListener('pagehide', () => clearGuest());
+}
+if (typeof window !== 'undefined') {
+  for (const name of ['sessionStorage', 'localStorage'] as const) {
+    try { purgeLegacyGuest(window[name]); } catch { /* Storage is optional. */ }
+  }
+  window.addEventListener?.('pagehide', () => clearGuest());
 }

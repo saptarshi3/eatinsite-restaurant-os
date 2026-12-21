@@ -5,12 +5,34 @@ import org.springframework.stereotype.Service;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
+/**
+ * Orchestrates guest online checkouts, idempotent checkout replay/aliasing, and verified gateway
+ * webhook settlement.
+ *
+ * <p>All monetary values are integer paise. Session-level {@code FOR UPDATE} locks serialize
+ * concurrent checkout starts and webhook events to prevent double-capture or overpayment.
+ * Mismatched or late captures are recorded with {@code captured_unallocated=true} for manual review
+ * rather than silently lost or falsely settling a bill.
+ */
 @Service
 public class OnlinePayments {
  public record Checkout(UUID paymentId,String gatewayOrderId,String provider,String publicKey,long amountPaise,String currency){}
  private final JdbcTemplate db;private final PaymentGateway gateway;private final BillingService bills;private final AuditService audit;private final GatewayCaptures captures;private final com.infinitycorp.resto.partner.ReservationDepositSettlement deposits;
  public OnlinePayments(JdbcTemplate db,PaymentGateway gateway,BillingService bills,AuditService audit,GatewayCaptures captures,com.infinitycorp.resto.partner.ReservationDepositSettlement deposits){this.captures=captures;this.deposits=deposits;this.db=db;this.gateway=gateway;this.bills=bills;this.audit=audit;}
  @Transactional public Checkout start(GuestSession g,Long amount){return startShare(g,amount,null);}
+ @Transactional public Checkout startIdempotent(GuestSession g,Long amount,UUID share,String key){
+  if(key==null || key.length()<8 || key.length()>64)throw new AppException(org.springframework.http.HttpStatus.BAD_REQUEST,"IDEMPOTENCY_KEY","Use an 8-64 character Idempotency-Key");
+  lock(g);
+  var saved=db.queryForList("SELECT r.requested_amount_paise,r.requested_share_id,p.* FROM guest_checkout_request r JOIN payment p ON p.id=r.payment_id AND p.restaurant_id=r.restaurant_id WHERE r.restaurant_id=? AND r.session_id=? AND r.idempotency_key=?",g.restaurantId(),g.sessionId(),key);
+  if(!saved.isEmpty()){
+   var row=saved.getFirst();Long original=row.get("requested_amount_paise")==null?null:((Number)row.get("requested_amount_paise")).longValue();
+   if(!Objects.equals(original,amount) || !Objects.equals(row.get("requested_share_id"),share))throw AppException.conflict("IDEMPOTENCY_CONFLICT","Idempotency key belongs to a different checkout payload");
+   return checkout(row);
+  }
+  var result=startShare(g,amount,share);
+  db.update("INSERT INTO guest_checkout_request(restaurant_id,session_id,idempotency_key,payment_id,requested_amount_paise,requested_share_id) VALUES (?,?,?,?,?,?)",g.restaurantId(),g.sessionId(),key,result.paymentId(),amount,share);
+  return result;
+ }
  @Transactional public Checkout startShare(GuestSession g,Long amount,UUID share){
   lock(g);var b=db.queryForMap("SELECT * FROM bill WHERE session_id=? AND restaurant_id=? FOR UPDATE",g.sessionId(),g.restaurantId());if(!"PAYMENT_REQUESTED".equals(b.get("status")))throw AppException.conflict("BILL_NOT_READY","Request bill before checkout");
   UUID id=(UUID)b.get("id");long paid=received(id);long due=((Number)b.get("total_paise")).longValue()-paid;

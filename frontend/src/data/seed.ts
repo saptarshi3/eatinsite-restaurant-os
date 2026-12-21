@@ -18,7 +18,7 @@ export const RESTAURANT = {
   branch: "Ballygunge",
   address: "17B Ballygunge Place, Kolkata 700019",
   phone: "+91 33 4000 8800",
-  brand: "TableFlow",
+  brand: "eatinsite",
   tagline: "Contemporary Indian dining · Kolkata",
   description:
     "A contemporary Indian table in Ballygunge, built around the tandoor, slow-simmered gravies and produce from the morning market. Dinner is unhurried; the welcome is warm.",
@@ -43,14 +43,26 @@ export function seedTables(): DiningTable[] {
     ["FREE", null], ["OCCUPIED", 2], ["FREE", null], ["FREE", null],
   ];
   const waiters = ["u-riya", "u-meera", "u-aman", "u-kabir", "u-arjun"];
-  return statuses.map((s, i) => ({
-    id: `T${String(i + 1).padStart(2, "0")}`,
-    seats: 4,
-    status: s[0],
-    guests: s[1],
-    waiterId: s[0] === "FREE" || s[0] === "RESERVED" ? null : waiters[i % waiters.length],
-    seatedAt: s[0] === "FREE" || s[0] === "RESERVED" ? null : now - (10 + i * 4) * min,
-  }));
+  return statuses.map((s, i) => {
+    const num = i + 1;
+    const floor: DiningTable["floor"] =
+      num <= 8
+        ? "Main dining area"
+        : num <= 14
+          ? "First floor"
+          : num <= 20
+            ? "Second floor"
+            : "Third floor";
+    return {
+      id: `T${String(num).padStart(2, "0")}`,
+      seats: 4,
+      floor,
+      status: s[0],
+      guests: s[1],
+      waiterId: s[0] === "FREE" || s[0] === "RESERVED" ? null : waiters[i % waiters.length],
+      seatedAt: s[0] === "FREE" || s[0] === "RESERVED" ? null : now - (10 + i * 4) * min,
+    };
+  });
 }
 
 export function seedUsers(): User[] {
@@ -115,7 +127,7 @@ export function seedMenu(): MenuItem[] {
       category: "Starters & Tandoor",
       price: 460, diet: "NON_VEG", available: true, spice: 1, prepMinutes: 26,
       allergens: ["Dairy"], mayContain: ["Mustard"], ingredients: ["Chicken", "Yoghurt", "Ginger", "Garlic", "Kashmiri chilli", "Garam masala", "Lemon"],
-      image: "/images/dishes/tandoori-chicken.jpg", hue: "red", popular: true, badge: "signature",
+      image: undefined, hue: "red", popular: true, badge: "signature",
       tags: ["tandoor", "signature", "charcoal"],
       imageCaption: "From the charcoal tandoor",
       variants: [
@@ -180,7 +192,7 @@ export function seedMenu(): MenuItem[] {
       category: "Starters & Tandoor",
       price: 480, diet: "NON_VEG", available: true, spice: 1, prepMinutes: 20,
       allergens: ["Fish", "Gluten", "Dairy"], mayContain: ["Mustard"], ingredients: ["River fish", "Ajwain", "Gram flour", "Lime", "Chaat masala", "Yoghurt"],
-      image: "/images/dishes/amritsari-fish-tikka.jpg", hue: "blue", popular: false, badge: "chef",
+      image: undefined, hue: "blue", popular: false, badge: "chef",
       tags: ["fried", "chef-pick", "coastal"],
       imageCaption: "Crisp, bright, coastal",
       variants: [],
@@ -223,7 +235,7 @@ export function seedMenu(): MenuItem[] {
       category: "Main Course",
       price: 360, diet: "VEG", available: true, spice: 1, prepMinutes: 20,
       allergens: ["Dairy", "Nuts"], mayContain: ["Gluten"], ingredients: ["Paneer", "Tomato", "Onion", "Cashew", "Cream", "Ginger", "Garam masala"],
-      image: "/images/dishes/paneer-lababdar.jpg", hue: "orange", popular: true, badge: "bestseller",
+      image: undefined, hue: "orange", popular: true, badge: "bestseller",
       tags: ["curry", "vegetarian", "creamy"],
       imageCaption: "Silken, gentle, rich",
       variants: [
@@ -245,7 +257,7 @@ export function seedMenu(): MenuItem[] {
       category: "Main Course",
       price: 290, diet: "VEG", available: true, spice: 1, prepMinutes: 22,
       allergens: ["Dairy"], mayContain: ["Gluten"], ingredients: ["Black urad", "Tomato", "Ginger", "Butter", "Cream", "Garam masala"],
-      image: "/images/dishes/dal-makhani.jpg", hue: "purple", popular: true, badge: "signature",
+      image: undefined, hue: "purple", popular: true, badge: "signature",
       tags: ["slow-cooked", "vegetarian", "signature"],
       imageCaption: "Overnight, unhurried",
       variants: [
@@ -267,7 +279,7 @@ export function seedMenu(): MenuItem[] {
       category: "Main Course",
       price: 480, diet: "NON_VEG", available: true, spice: 2, prepMinutes: 30,
       allergens: ["Dairy"], mayContain: ["Nuts"], ingredients: ["Mutton", "Kashmiri chilli", "Fennel", "Ratanjot", "Yoghurt", "Ginger", "Ghee"],
-      image: "/images/dishes/rogan-josh.jpg", hue: "red", popular: true, badge: "signature",
+      image: undefined, hue: "red", popular: true, badge: "signature",
       tags: ["curry", "signature", "kashmiri"],
       imageCaption: "Deep, slow, Kashmiri",
       variants: [
@@ -289,7 +301,7 @@ export function seedMenu(): MenuItem[] {
       category: "Main Course",
       price: 340, diet: "VEG", available: true, spice: 1, prepMinutes: 20,
       allergens: ["Dairy"], mayContain: ["Nuts"], ingredients: ["Spinach", "Paneer", "Ginger", "Green chilli", "Ghee", "Cream"],
-      image: "/images/dishes/palak-paneer.jpg", hue: "green", popular: false, badge: null,
+      image: undefined, hue: "green", popular: false, badge: null,
       tags: ["curry", "vegetarian", "greens"],
       imageCaption: "Green, clean, comforting",
       variants: [],
@@ -351,7 +363,7 @@ export function seedMenu(): MenuItem[] {
       category: "Biryani & Rice",
       price: 540, diet: "NON_VEG", available: true, spice: 2, prepMinutes: 34,
       allergens: ["Shellfish", "Dairy"], mayContain: ["Nuts"], ingredients: ["Prawns", "Rice", "Curry leaf", "Coconut", "Green chilli", "Yoghurt"],
-      image: "/images/dishes/prawn-biryani.jpg", hue: "orange", popular: false, badge: null,
+      image: undefined, hue: "orange", popular: false, badge: null,
       tags: ["coastal", "rice", "seafood"],
       imageCaption: "Coastal, bright, fragrant",
       variants: [],
@@ -370,7 +382,7 @@ export function seedMenu(): MenuItem[] {
       category: "Biryani & Rice",
       price: 160, diet: "VEG", available: true, spice: 0, prepMinutes: 12,
       allergens: ["Dairy"], mayContain: [], ingredients: ["Basmati rice", "Cumin", "Ghee", "Bay leaf"],
-      image: "/images/dishes/jeera-rice.jpg", hue: "orange", popular: false, badge: null,
+      image: undefined, hue: "orange", popular: false, badge: null,
       tags: ["rice", "vegetarian", "mild"],
       imageCaption: "Cumin, ghee, basmati",
       variants: [],
@@ -405,7 +417,7 @@ export function seedMenu(): MenuItem[] {
       category: "Breads",
       price: 90, diet: "VEG", available: true, spice: 0, prepMinutes: 8,
       allergens: ["Gluten", "Dairy"], mayContain: ["Sesame"], ingredients: ["Flour", "Yoghurt", "Garlic", "Coriander", "Butter"],
-      image: "/images/dishes/garlic-naan.jpg", hue: "blue", popular: false, badge: null,
+      image: undefined, hue: "blue", popular: false, badge: null,
       tags: ["tandoor", "bread", "vegetarian"],
       imageCaption: "Garlic, coriander, butter",
       variants: [],
@@ -424,7 +436,7 @@ export function seedMenu(): MenuItem[] {
       category: "Breads",
       price: 80, diet: "VEG", available: true, spice: 0, prepMinutes: 10,
       allergens: ["Gluten", "Dairy"], mayContain: ["Sesame"], ingredients: ["Whole-wheat flour", "Ghee", "Salt"],
-      image: "/images/dishes/laccha-paratha.jpg", hue: "amber", popular: false, badge: null,
+      image: undefined, hue: "amber", popular: false, badge: null,
       tags: ["bread", "vegetarian", "tandoor"],
       imageCaption: "Layered, crisp, warm",
       variants: [],
@@ -462,7 +474,7 @@ export function seedMenu(): MenuItem[] {
       category: "Chinese",
       price: 340, diet: "NON_VEG", available: true, spice: 2, prepMinutes: 18,
       allergens: ["Gluten", "Soy"], mayContain: ["Sesame"], ingredients: ["Chicken", "Ginger", "Garlic", "Soy", "Green chilli", "Spring onion"],
-      image: "/images/dishes/chicken-manchurian.jpg", hue: "red", popular: false, badge: null,
+      image: undefined, hue: "red", popular: false, badge: null,
       tags: ["wok", "spicy"],
       imageCaption: "Glossy, sharp, hot",
       variants: [],
@@ -481,7 +493,7 @@ export function seedMenu(): MenuItem[] {
       category: "South Indian",
       price: 240, diet: "VEG", available: true, spice: 1, prepMinutes: 15,
       allergens: [], mayContain: ["Dairy", "Nuts"], ingredients: ["Rice", "Urad dal", "Potato", "Mustard seed", "Curry leaf", "Coconut"],
-      image: "/images/dishes/masala-dosa.jpg", hue: "amber", popular: false, badge: null,
+      image: undefined, hue: "amber", popular: false, badge: null,
       tags: ["south-indian", "vegetarian", "crisp"],
       imageCaption: "Crisp, golden, made to order",
       variants: [],
@@ -521,7 +533,7 @@ export function seedMenu(): MenuItem[] {
       category: "Desserts",
       price: 160, diet: "VEG", available: true, spice: 0, prepMinutes: 5,
       allergens: ["Dairy", "Gluten"], mayContain: ["Nuts"], ingredients: ["Milk powder", "Flour", "Ghee", "Sugar", "Cardamom", "Pistachio"],
-      image: "/images/dishes/gulab-jamun.jpg", hue: "amber", popular: true, badge: "bestseller",
+      image: undefined, hue: "amber", popular: true, badge: "bestseller",
       tags: ["dessert", "vegetarian", "warm"],
       imageCaption: "Warm, syrup-soaked",
       variants: [],
@@ -537,7 +549,7 @@ export function seedMenu(): MenuItem[] {
       category: "Desserts",
       price: 180, diet: "VEG", available: true, spice: 0, prepMinutes: 5,
       allergens: ["Dairy", "Nuts"], mayContain: ["Gluten"], ingredients: ["Milk", "Saffron", "Cardamom", "Pistachio", "Sugar"],
-      image: "/images/dishes/kesar-kulfi.jpg", hue: "amber", popular: false, badge: null,
+      image: undefined, hue: "amber", popular: false, badge: null,
       tags: ["dessert", "vegetarian", "cold"],
       imageCaption: "Saffron, pistachio, cold",
       variants: [],
@@ -553,7 +565,7 @@ export function seedMenu(): MenuItem[] {
       category: "Desserts",
       price: 190, diet: "VEG", available: true, spice: 0, prepMinutes: 5,
       allergens: ["Dairy", "Nuts"], mayContain: ["Gluten"], ingredients: ["Paneer", "Milk", "Saffron", "Cardamom", "Pistachio", "Sugar"],
-      image: "/images/dishes/rasmalai.jpg", hue: "blue", popular: false, badge: null,
+      image: undefined, hue: "blue", popular: false, badge: null,
       tags: ["dessert", "vegetarian", "cold"],
       imageCaption: "Saffron milk, soft paneer",
       variants: [],
@@ -585,7 +597,7 @@ export function seedMenu(): MenuItem[] {
       category: "Beverages",
       price: 140, diet: "VEG", available: true, spice: 0, prepMinutes: 4,
       allergens: ["Dairy"], mayContain: ["Nuts"], ingredients: ["Mango", "Yoghurt", "Milk", "Cardamom", "Sugar"],
-      image: "/images/dishes/mango-lassi.jpg", hue: "amber", popular: false, badge: null,
+      image: undefined, hue: "amber", popular: false, badge: null,
       tags: ["drink", "cold", "vegetarian"],
       imageCaption: "Alphonso, thick, cold",
       variants: [],
@@ -601,7 +613,7 @@ export function seedMenu(): MenuItem[] {
       category: "Beverages",
       price: 120, diet: "VEG", available: true, spice: 0, prepMinutes: 4,
       allergens: ["Dairy"], mayContain: ["Nuts"], ingredients: ["Yoghurt", "Milk", "Sugar", "Rose water"],
-      image: "/images/dishes/sweet-lassi.jpg", hue: "purple", popular: false, badge: null,
+      image: undefined, hue: "purple", popular: false, badge: null,
       tags: ["drink", "cold", "vegetarian"],
       imageCaption: "Light, cold, floral",
       variants: [],

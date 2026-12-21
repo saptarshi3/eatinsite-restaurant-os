@@ -1,0 +1,67 @@
+{
+  "restaurant": "O1 Evidence Bistro",
+  "address": "Synthetic Main Road, Test City",
+  "timezone": "Asia/Kolkata",
+  "grossCapturedPaise": 20750,
+  "refundedPaise": 750,
+  "collectedPaise": 20000,
+  "paidInvoiceGrossPaise": 15750,
+  "activeTables": 2,
+  "totalTables": 4,
+  "runningOutstandingPaise": 47500,
+  "pendingBills": 2,
+  "methods": [
+    {
+      "method": "CASH",
+      "count": 1,
+      "collectedPaise": 5000
+    },
+    {
+      "method": "UPI_QR",
+      "count": 1,
+      "collectedPaise": 15000
+    }
+  ],
+  "categories": [
+    {
+      "name": "Soups",
+      "collectedPaise": 15000
+    },
+    {
+      "name": "Desserts",
+      "collectedPaise": 5000
+    }
+  ],
+  "sections": [
+    {
+      "section": "Main Dining",
+      "active": 1,
+      "runningOutstandingPaise": 21000
+    },
+    {
+      "section": "Patio",
+      "active": 1,
+      "runningOutstandingPaise": 26500
+    },
+    {
+      "section": "Unassigned",
+      "active": 0,
+      "runningOutstandingPaise": 0
+    },
+    {
+      "section": "Window",
+      "active": 0,
+      "runningOutstandingPaise": 0
+    }
+  ],
+  "activityCount": 7,
+  "billCount": 3,
+  "batchPaymentCount": 3,
+  "methodValues": [
+    "UPI_QR",
+    "CASH",
+    "ONLINE"
+  ],
+  "billTimestampsPresent": true,
+  "receiptRestaurant": "O1 Evidence Bistro"
+}

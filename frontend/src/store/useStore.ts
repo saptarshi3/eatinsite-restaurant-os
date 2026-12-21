@@ -6,6 +6,7 @@ import type {
   CartLine,
   CustomerOrder,
   DiningTable,
+  FloorZone,
   MenuItem,
   OrderItem,
   OrderStatus,
@@ -69,7 +70,7 @@ export interface TableFlowState {
   freeTable: (tableId: string) => void;
   assignWaiter: (tableId: string, waiterId: string | null) => void;
   setGuestCount: (tableId: string, guests: number) => void;
-  addTable: (seats: number) => void;
+  addTable: (seats: number, floor?: FloorZone) => void;
   toggleOutOfService: (tableId: string) => void;
 
   // actions: cart & ordering
@@ -243,11 +244,22 @@ export const useStore = create<TableFlowState>()(
       setGuestCount: (tableId, guests) =>
         set((s) => ({ tables: s.tables.map((x) => (x.id === tableId ? { ...x, guests } : x)) })),
 
-      addTable: (seats) => {
+      addTable: (seats, floor) => {
         const n = get().tables.length + 1;
         const id = `T${String(n).padStart(2, "0")}`;
         set((s) => ({
-          tables: [...s.tables, { id, seats, status: "FREE", guests: null, waiterId: null, seatedAt: null }],
+          tables: [
+            ...s.tables,
+            {
+              id,
+              seats,
+              floor: floor ?? "Main dining area",
+              status: "FREE",
+              guests: null,
+              waiterId: null,
+              seatedAt: null,
+            },
+          ],
         }));
       },
 

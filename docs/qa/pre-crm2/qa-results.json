@@ -1,0 +1,621 @@
+{
+  "findings": [],
+  "pages": [
+    {
+      "role": "OWNER",
+      "route": "/owner/dashboard",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_DASHBOARD_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/floor",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_FLOOR_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/reservations",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_RESERVATIONS_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/orders",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_ORDERS_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/menu",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_MENU_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/team",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_TEAM_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/shifts",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_SHIFTS_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/billing",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_BILLING_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/payments",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_PAYMENTS_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/reports",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_REPORTS_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/settings",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_SETTINGS_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/customers",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_CRM_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/kitchen/orders",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_KITCHEN_VIEW_DESKTOP.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/dashboard",
+      "viewport": "768x1024",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=768/768, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_DASHBOARD_TABLET.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/floor",
+      "viewport": "768x1024",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=768/768, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_FLOOR_TABLET.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/reservations",
+      "viewport": "768x1024",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=768/768, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_RESERVATIONS_TABLET.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/customers",
+      "viewport": "768x1024",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=768/768, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_CRM_TABLET.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/dashboard",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_DASHBOARD_MOBILE.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/floor",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_FLOOR_MOBILE.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/reservations",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_RESERVATIONS_MOBILE.png"
+    },
+    {
+      "role": "OWNER",
+      "route": "/owner/customers",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_OWNER_CRM_MOBILE.png"
+    },
+    {
+      "role": "CASHIER",
+      "route": "/cashier",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_CASHIER_DESKTOP.png"
+    },
+    {
+      "role": "CASHIER",
+      "route": "/cashier",
+      "viewport": "768x1024",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=768/768, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_CASHIER_TABLET.png"
+    },
+    {
+      "role": "CASHIER",
+      "route": "/cashier",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_CASHIER_MOBILE.png"
+    },
+    {
+      "role": "WAITER",
+      "route": "/waiter/home",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_WAITER_HOME_MOBILE.png"
+    },
+    {
+      "role": "WAITER",
+      "route": "/waiter/tables",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_WAITER_TABLES_MOBILE.png"
+    },
+    {
+      "role": "WAITER",
+      "route": "/waiter/requests",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_WAITER_REQUESTS_MOBILE.png"
+    },
+    {
+      "role": "WAITER",
+      "route": "/waiter/shifts",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_WAITER_SHIFTS_MOBILE.png"
+    },
+    {
+      "role": "WAITER",
+      "route": "/waiter/profile",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=390/390, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_WAITER_PROFILE_MOBILE.png"
+    },
+    {
+      "role": "WAITER",
+      "route": "/waiter/home",
+      "viewport": "768x1024",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=768/768, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_WAITER_HOME_TABLET.png"
+    },
+    {
+      "role": "MANAGER",
+      "route": "/owner/dashboard",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "scroll=1440/1440, ws=2",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_MANAGER_DASHBOARD_DESKTOP.png"
+    },
+    {
+      "role": "QR_PUBLIC",
+      "route": "/t/invalid-qa-token",
+      "viewport": "390x844",
+      "status": "PASS",
+      "overflow": false,
+      "detail": "redirected->/qr/t/invalid-qa-token, scroll=390/390, ws=1",
+      "screenshot": "docs/qa/pre-crm2/evidence/QA_QR_INVALID_MOBILE.png"
+    }
+  ],
+  "roleChecks": [
+    {
+      "role": "OWNER",
+      "login": "PASS"
+    },
+    {
+      "role": "OWNER",
+      "check": "reload-persistence",
+      "result": "PASS"
+    },
+    {
+      "role": "CASHIER",
+      "login": "PASS"
+    },
+    {
+      "role": "CASHIER",
+      "check": "admin-route-redirect",
+      "result": "PASS"
+    },
+    {
+      "role": "WAITER",
+      "login": "PASS"
+    },
+    {
+      "role": "WAITER",
+      "check": "admin-route-redirect",
+      "result": "PASS"
+    },
+    {
+      "role": "MANAGER",
+      "login": "PASS"
+    }
+  ],
+  "wsCounts": {
+    "OWNER": 2,
+    "CASHIER": 2,
+    "WAITER": 2
+  },
+  "consoleErrors": [
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/login",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/login",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/dashboard",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/floor",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/reservations",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/orders",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/menu",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/team",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/shifts",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/billing",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/billing",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and"
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/payments",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/reports",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/settings",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/customers",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/kitchen/orders",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/dashboard",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/dashboard",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/dashboard",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/floor",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/reservations",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/customers",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/dashboard",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/floor",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/reservations",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "OWNER",
+      "url": "http://localhost:5173/owner/customers",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/login",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/login",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/cashier",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and"
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/cashier",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/cashier",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and"
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/owner/dashboard",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/cashier",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and"
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/cashier",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/cashier",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and"
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/cashier",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "CASHIER",
+      "url": "http://localhost:5173/cashier",
+      "text": "Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and"
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/login",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/login",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/waiter/home",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/waiter/tables",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/waiter/requests",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/waiter/shifts",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/waiter/profile",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/owner/customers",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "WAITER",
+      "url": "http://localhost:5173/waiter/home",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "MANAGER",
+      "url": "http://localhost:5173/login",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "MANAGER",
+      "url": "http://localhost:5173/login",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "label": "MANAGER",
+      "url": "http://localhost:5173/owner/dashboard",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "QR_PUBLIC",
+      "url": "http://localhost:5173/t/invalid-qa-token",
+      "text": "Permissions policy violation: unload is not allowed in this document."
+    },
+    {
+      "label": "QR_PUBLIC",
+      "url": "http://localhost:5173/qr/t/invalid-qa-token",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "pageErrors": [],
+  "networkErrors": [
+    {
+      "label": "OWNER",
+      "status": 401,
+      "method": "POST",
+      "path": "/api/auth/refresh"
+    },
+    {
+      "label": "CASHIER",
+      "status": 401,
+      "method": "POST",
+      "path": "/api/auth/refresh"
+    },
+    {
+      "label": "WAITER",
+      "status": 401,
+      "method": "POST",
+      "path": "/api/auth/refresh"
+    },
+    {
+      "label": "MANAGER",
+      "status": 401,
+      "method": "POST",
+      "path": "/api/auth/refresh"
+    },
+    {
+      "label": "QR_PUBLIC",
+      "status": 404,
+      "method": "GET",
+      "path": "/api/public/t/invalid-qa-token"
+    }
+  ]
+}

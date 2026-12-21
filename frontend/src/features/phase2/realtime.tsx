@@ -1,3 +1,11 @@
+/**
+ * Shared STOMP-over-WebSocket hook and connection status context for staff (and optional guest)
+ * live workspaces.
+ *
+ * Subscribes only to server-authorized topics for the user's role and restaurant, treats pushed
+ * events as minimal invalidation signals (`onChange` refetches REST truth), and falls back to
+ * polling status when heartbeats or STOMP frames fail.
+ */
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Client, ReconnectionTimeMode } from "@stomp/stompjs";
 import { useAuth, staffHeaders } from "@/api/client";
@@ -13,7 +21,7 @@ export function useRealtime(options:{ enabled?:boolean; guest?:string; sessionId
   let active=true;const refetch=()=>callback.current();
   const client=new Client({brokerURL:(location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws",reconnectDelay:1000,maxReconnectDelay:30000,reconnectTimeMode:ReconnectionTimeMode.EXPONENTIAL,heartbeatIncoming:10000,heartbeatOutgoing:10000,connectionTimeout:8000,discardWebsocketOnCommFailure:true,
    beforeConnect:async()=>{client.connectHeaders=guest?{"X-Session-Token":guest}:await staffHeaders();},
-   onConnect:()=>{if(!active)return;setStatus("live");const topics=guest?["/topic/session."+options.sessionId,"/topic/restaurant."+rid+".menu"]:["/topic/restaurant."+rid+".tables","/topic/restaurant."+rid+".orders","/topic/restaurant."+rid+".menu","/topic/waiter."+user?.userId,...(["OWNER","MANAGER"].includes(user?.role??"")?["/topic/restaurant."+rid+".admin","/topic/restaurant."+rid+".alerts"]:[])];topics.forEach(topic=>client.subscribe(topic,()=>{refetch();if(topic.startsWith("/topic/waiter.") && localStorage.getItem("restaurant-alerts")==="enabled")notifyWaiter();}));refetch();},
+   onConnect:()=>{if(!active)return;setStatus("live");const topics=guest?["/topic/session."+options.sessionId,"/topic/restaurant."+rid+".menu"]:user?.role==="KITCHEN"?["/topic/restaurant."+rid+".orders"]:["/topic/restaurant."+rid+".tables","/topic/restaurant."+rid+".orders","/topic/restaurant."+rid+".menu","/topic/waiter."+user?.userId,...(["OWNER","MANAGER"].includes(user?.role??"")?["/topic/restaurant."+rid+".admin","/topic/restaurant."+rid+".alerts"]:[])];topics.forEach(topic=>client.subscribe(topic,()=>{refetch();if(topic.startsWith("/topic/waiter.") && localStorage.getItem("restaurant-alerts")==="enabled")notifyWaiter();}));refetch();},
    onWebSocketClose:()=>{if(active)setStatus("reconnecting");},onStompError:()=>{if(active)setStatus("polling");},onHeartbeatLost:()=>{if(active)setStatus("polling");}
   });client.activate();const timeout=setTimeout(()=>{if(active && !client.connected)setStatus("polling");},30000);
   // Refreshing a staff JWT renews CONNECT authentication; every reconnect refetches truth.

@@ -1,4 +1,23 @@
-import type { TableStatus, OrderStatus } from "@/types";
+import type { TableStatus, OrderStatus, FloorZone, DiningTable } from "@/types";
+
+export const FLOOR_ZONES: FloorZone[] = [
+  "Main dining area",
+  "First floor",
+  "Second floor",
+  "Third floor",
+];
+
+export function tableFloor(table?: Pick<DiningTable, "id" | "label" | "floor" | "section"> | null): FloorZone {
+  if (!table) return "Main dining area";
+  if ("section" in table) return table.section?.trim() || "Unassigned";
+  if (table.floor && FLOOR_ZONES.includes(table.floor)) return table.floor;
+  const raw = table.label ?? table.id;
+  const num = Number.parseInt(raw.replace(/\D/g, ""), 10);
+  if (!Number.isFinite(num) || num <= 8) return "Main dining area";
+  if (num <= 14) return "First floor";
+  if (num <= 20) return "Second floor";
+  return "Third floor";
+}
 
 export const rupee = (n: number): string =>
   "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -7,6 +26,7 @@ export const rupee2 = (n: number): string =>
   "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function timeAgo(at: number): string {
+  if (!Number.isFinite(at)) return "Time unavailable";
   const s = Math.max(1, Math.floor((Date.now() - at) / 1000));
   if (s < 60) return `${s} sec ago`;
   const m = Math.floor(s / 60);
@@ -17,6 +37,7 @@ export function timeAgo(at: number): string {
 }
 
 export function minAgo(at: number): string {
+  if (!Number.isFinite(at)) return "Time unavailable";
   const m = Math.max(0, Math.floor((Date.now() - at) / 60000));
   return `${m} min`;
 }
@@ -59,62 +80,64 @@ export function assertTransition(from: TableStatus, to: TableStatus): void {
   }
 }
 
+import { ORDER_STATUS_META, TABLE_STATUS_META } from "@/utils/status";
+
 export const STATUS_LABEL: Record<TableStatus, string> = {
-  FREE: "Ready",
-  BROWSING: "Browsing",
-  OCCUPIED: "Seated",
-  PAYMENT_PENDING: "Bill due",
-  NEEDS_CLEANING: "Cleaning",
-  RESERVED: "Reserved",
-  OUT_OF_SERVICE: "Out of service",
+  FREE: TABLE_STATUS_META.FREE.label,
+  BROWSING: TABLE_STATUS_META.BROWSING.label,
+  OCCUPIED: TABLE_STATUS_META.OCCUPIED.label,
+  PAYMENT_PENDING: TABLE_STATUS_META.PAYMENT_PENDING.label,
+  NEEDS_CLEANING: TABLE_STATUS_META.NEEDS_CLEANING.label,
+  RESERVED: TABLE_STATUS_META.RESERVED.label,
+  OUT_OF_SERVICE: TABLE_STATUS_META.OUT_OF_SERVICE.label,
 };
 
 export const STATUS_CHIP_CLASS: Record<TableStatus, string> = {
-  FREE: "chip-green",
-  BROWSING: "chip-blue",
-  OCCUPIED: "chip-red",
-  PAYMENT_PENDING: "chip-purple",
-  NEEDS_CLEANING: "chip-amber",
-  RESERVED: "chip-orange",
-  OUT_OF_SERVICE: "chip-neutral",
+  FREE: TABLE_STATUS_META.FREE.badgeClass,
+  BROWSING: TABLE_STATUS_META.BROWSING.badgeClass,
+  OCCUPIED: TABLE_STATUS_META.OCCUPIED.badgeClass,
+  PAYMENT_PENDING: TABLE_STATUS_META.PAYMENT_PENDING.badgeClass,
+  NEEDS_CLEANING: TABLE_STATUS_META.NEEDS_CLEANING.badgeClass,
+  RESERVED: TABLE_STATUS_META.RESERVED.badgeClass,
+  OUT_OF_SERVICE: TABLE_STATUS_META.OUT_OF_SERVICE.badgeClass,
 };
 
 export const STATUS_DOT: Record<TableStatus, string> = {
-  FREE: "bg-mint-500",
-  BROWSING: "bg-blue-500",
-  OCCUPIED: "bg-coral-500",
-  PAYMENT_PENDING: "bg-violet-500",
-  NEEDS_CLEANING: "bg-amber-500",
-  RESERVED: "bg-brand-500",
-  OUT_OF_SERVICE: "bg-ink-300",
+  FREE: TABLE_STATUS_META.FREE.dotClass,
+  BROWSING: TABLE_STATUS_META.BROWSING.dotClass,
+  OCCUPIED: TABLE_STATUS_META.OCCUPIED.dotClass,
+  PAYMENT_PENDING: TABLE_STATUS_META.PAYMENT_PENDING.dotClass,
+  NEEDS_CLEANING: TABLE_STATUS_META.NEEDS_CLEANING.dotClass,
+  RESERVED: TABLE_STATUS_META.RESERVED.dotClass,
+  OUT_OF_SERVICE: TABLE_STATUS_META.OUT_OF_SERVICE.dotClass,
 };
 
 export const STATUS_TILE: Record<TableStatus, string> = {
-  FREE: "bg-mint-50/70 border-mint-100 hover:border-mint-500/40",
-  BROWSING: "bg-blue-50/70 border-blue-100 hover:border-blue-400/40",
-  OCCUPIED: "bg-coral-50/70 border-coral-100 hover:border-coral-400/40",
-  PAYMENT_PENDING: "bg-violet-50/70 border-violet-100 hover:border-violet-400/40",
-  NEEDS_CLEANING: "bg-amber-50/70 border-amber-100 hover:border-amber-400/40",
-  RESERVED: "bg-brand-50 border-brand-100 hover:border-brand-400/40",
-  OUT_OF_SERVICE: "bg-cream-100 border-line",
+  FREE: TABLE_STATUS_META.FREE.tileClass,
+  BROWSING: TABLE_STATUS_META.BROWSING.tileClass,
+  OCCUPIED: TABLE_STATUS_META.OCCUPIED.tileClass,
+  PAYMENT_PENDING: TABLE_STATUS_META.PAYMENT_PENDING.tileClass,
+  NEEDS_CLEANING: TABLE_STATUS_META.NEEDS_CLEANING.tileClass,
+  RESERVED: TABLE_STATUS_META.RESERVED.tileClass,
+  OUT_OF_SERVICE: TABLE_STATUS_META.OUT_OF_SERVICE.tileClass,
 };
 
 export const ORDER_LABEL: Record<OrderStatus, string> = {
-  NEW: "Order received",
-  ACCEPTED: "Accepted",
-  CANCELLED: "Cancelled",
-  PREPARING: "Preparing",
-  READY: "Ready to serve",
-  SERVED: "Served",
+  NEW: ORDER_STATUS_META.NEW.label,
+  ACCEPTED: ORDER_STATUS_META.ACCEPTED.label,
+  CANCELLED: ORDER_STATUS_META.CANCELLED.label,
+  PREPARING: ORDER_STATUS_META.PREPARING.label,
+  READY: ORDER_STATUS_META.READY.label,
+  SERVED: ORDER_STATUS_META.SERVED.label,
 };
 
 export const ORDER_CHIP: Record<OrderStatus, string> = {
-  NEW: "chip-blue",
-  ACCEPTED: "chip-blue",
-  CANCELLED: "chip-neutral",
-  PREPARING: "chip-amber",
-  READY: "chip-green",
-  SERVED: "chip bg-brand-100 text-brand-800",
+  NEW: ORDER_STATUS_META.NEW.badgeClass,
+  ACCEPTED: ORDER_STATUS_META.ACCEPTED.badgeClass,
+  CANCELLED: ORDER_STATUS_META.CANCELLED.badgeClass,
+  PREPARING: ORDER_STATUS_META.PREPARING.badgeClass,
+  READY: ORDER_STATUS_META.READY.badgeClass,
+  SERVED: ORDER_STATUS_META.SERVED.badgeClass,
 };
 
 export const GST_RATE = 0.05;

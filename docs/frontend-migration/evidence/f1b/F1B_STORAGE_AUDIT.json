@@ -1,0 +1,22 @@
+{
+  "authenticated": {
+    "localStorageKeys": [],
+    "sessionStorageKeys": [],
+    "cookieNames": [],
+    "indexedDbNames": []
+  },
+  "afterOrder": {
+    "localStorageKeys": [],
+    "sessionStorageKeys": [],
+    "cookieNames": [],
+    "indexedDbNames": []
+  },
+  "assertions": {
+    "allowedLocalStorageKeysOnly": true,
+    "unexpectedLocalStorageKeysAuthenticated": [],
+    "unexpectedLocalStorageKeysAfterOrder": [],
+    "sessionStorageEmpty": true,
+    "noCookies": true,
+    "noIndexedDb": true
+  }
+}

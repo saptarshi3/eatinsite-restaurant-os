@@ -5,7 +5,7 @@ export function RoomCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
-    const share = `Join my TableFlow game: ${code}`;
+    const share = `Join my eatinsite game: ${code}`;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(share);

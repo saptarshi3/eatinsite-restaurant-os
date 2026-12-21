@@ -1,7 +1,7 @@
 // Production live views start empty and receive authenticated restaurant data.
 export const RESTAURANT: typeof import('./seed').RESTAURANT = {
  name: 'Restaurant', slug: 'restaurant', city: '', branch: '', address: '', phone: '',
- brand: 'TableFlow', tagline: '', description: '', gstRate: 0, inviteCode: '', demoOtp: '',
+ brand: 'eatinsite', tagline: '', description: '', gstRate: 0, inviteCode: '', demoOtp: '',
  kitchenOpens: '', kitchenCloses: '', hours: { openMinutes: 0, closeMinutes: 0 }
 };
 export const seedTables: typeof import('./seed').seedTables = () => [];

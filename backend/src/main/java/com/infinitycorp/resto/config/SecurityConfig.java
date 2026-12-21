@@ -8,19 +8,30 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
-/** Staff access uses verified JWT identity; cookie endpoints additionally enforce the trusted Origin. */
+/**
+ * Dual stateless Spring Security configuration separating guest and staff boundaries.
+ *
+ * <p>Chain 1 ({@code /api/session/**}) authenticates seated diners strictly via {@code X-Session-Token}
+ * using {@link com.infinitycorp.resto.sessions.service.GuestAuthenticationFilter}. Chain 2 authenticates
+ * staff members via JWT bearer tokens and enforces trusted {@code Origin} checks on cookie-based
+ * refresh/logout endpoints to mitigate CSRF against the HttpOnly refresh cookie.
+ */
 @Configuration
 public class SecurityConfig {
+    /** BCrypt cost 12 password hasher shared across staff authentication and password setup. */
     @Bean
     org.springframework.security.crypto.password.PasswordEncoder passwords() { return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(12); }
+    /** Disable servlet auto-registration so {@code StaffAuthenticationFilter} runs only inside Chain 2. */
     @Bean
     org.springframework.boot.web.servlet.FilterRegistrationBean<com.infinitycorp.resto.auth.service.StaffAuthenticationFilter> staffRegistration(com.infinitycorp.resto.auth.service.StaffAuthenticationFilter filter) {
         var registration=new org.springframework.boot.web.servlet.FilterRegistrationBean<>(filter);registration.setEnabled(false);return registration;
     }
+    /** Disable servlet auto-registration so {@code GuestAuthenticationFilter} runs only inside Chain 1. */
     @Bean
     org.springframework.boot.web.servlet.FilterRegistrationBean<com.infinitycorp.resto.sessions.service.GuestAuthenticationFilter> guestRegistration(com.infinitycorp.resto.sessions.service.GuestAuthenticationFilter filter) {
         var registration=new org.springframework.boot.web.servlet.FilterRegistrationBean<>(filter);registration.setEnabled(false);return registration;
     }
+    /** Guest-only filter chain; rejects missing/invalid guest tokens with RFC 7807 problem JSON. */
     @Bean @org.springframework.core.annotation.Order(1)
     SecurityFilterChain guestChain(HttpSecurity http,com.infinitycorp.resto.sessions.service.GuestAuthenticationFilter guest) throws Exception {
         return http.securityMatcher("/api/session","/api/session/**").csrf(c->c.disable())
@@ -53,7 +64,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/staff/otp/**","/api/staff/register").permitAll()
                         .requestMatchers("/api/auth/login","/api/auth/refresh","/api/auth/logout","/api/auth/set-password","/api/auth/forgot-password").permitAll()
                         .requestMatchers("/api/push/**").hasAnyRole("OWNER","MANAGER","WAITER")
-                        .requestMatchers("/api/kitchen/**").hasAnyRole("OWNER","MANAGER")
+                        .requestMatchers("/api/kitchen/**").hasAnyRole("OWNER","MANAGER","KITCHEN")
                         .requestMatchers("/api/shifts/**").hasAnyRole("OWNER","MANAGER","WAITER")
                         .requestMatchers("/api/reservations/**").hasAnyRole("OWNER","MANAGER","WAITER")
                         .requestMatchers("/api/bills","/api/bills/**").hasAnyRole("OWNER","MANAGER","WAITER","CASHIER")

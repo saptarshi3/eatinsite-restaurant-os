@@ -2,6 +2,14 @@ package com.infinitycorp.resto.billing.service;
 import com.infinitycorp.resto.common.Money;
 import org.springframework.stereotype.Component;
 import java.util.*;
+/**
+ * Deterministic bill totals calculator operating exclusively on integer paise and basis points.
+ *
+ * <p>Supports both tax-inclusive and tax-exclusive menu items, groups tax into CGST/SGST splits,
+ * applies service charges, discounts, and advance adjustments, and rounds the final payable total
+ * to the nearest rupee using exact integer math ({@link Math#addExact}, {@link Math#subtractExact},
+ * {@link Math#multiplyExact}).
+ */
 @Component
 public class BillCalculator {
  @io.swagger.v3.oas.annotations.media.Schema(name="BillCharge")

@@ -1,0 +1,47 @@
+{
+  "toastSeenOnAdd": true,
+  "pageErrorCount": 0,
+  "pageErrors": [],
+  "consoleErrorCount": 0,
+  "consoleWarningCount": 4,
+  "refWarningCount": 0,
+  "unexpectedConsoleEvents": [
+    {
+      "type": "warning",
+      "route": "/qr/t/<redacted-qr>",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "type": "warning",
+      "route": "/qr/t/<redacted-qr>",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    },
+    {
+      "type": "warning",
+      "route": "/receipt/nonexistent-invalid-token",
+      "text": "⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition."
+    },
+    {
+      "type": "warning",
+      "route": "/receipt/nonexistent-invalid-token",
+      "text": "⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+    }
+  ],
+  "expectedNegativeErrors": [
+    {
+      "type": "error",
+      "route": "/qr/review",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "route": "/receipt/nonexistent-invalid-token",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "route": "/receipt/nonexistent-invalid-token",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ]
+}

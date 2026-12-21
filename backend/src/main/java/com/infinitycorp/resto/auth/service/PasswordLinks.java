@@ -23,7 +23,9 @@ public class PasswordLinks {
   });
  }
  @Transactional public UUID inviteStaff(com.infinitycorp.resto.common.AuthUser actor,String name,String email,String phone,com.infinitycorp.resto.common.Role role){
-  if(actor.role()!=com.infinitycorp.resto.common.Role.OWNER || !java.util.Set.of(com.infinitycorp.resto.common.Role.MANAGER,com.infinitycorp.resto.common.Role.CASHIER).contains(role))throw com.infinitycorp.resto.common.AppException.forbidden("Owner can invite manager or cashier");
+  boolean ownerAllowed = actor.role()==com.infinitycorp.resto.common.Role.OWNER && java.util.Set.of(com.infinitycorp.resto.common.Role.MANAGER,com.infinitycorp.resto.common.Role.CASHIER,com.infinitycorp.resto.common.Role.KITCHEN).contains(role);
+  boolean managerAllowed = actor.role()==com.infinitycorp.resto.common.Role.MANAGER && role==com.infinitycorp.resto.common.Role.KITCHEN;
+  if(!ownerAllowed && !managerAllowed)throw com.infinitycorp.resto.common.AppException.forbidden("Not permitted to invite this role");
   UUID id=UUID.randomUUID();repo.jdbc().update("INSERT INTO app_user(id,restaurant_id,role,full_name,email,phone,status) VALUES (?,?,?,?,?,?,'INVITED')",id,actor.restaurantId(),role.name(),name,email.trim().toLowerCase(Locale.ROOT),com.infinitycorp.resto.staff.service.OnboardingService.normalize(phone));send(id,actor.restaurantId(),email,"INVITE",48);return id;
  }
  private void send(UUID uid,UUID rid,String email,String purpose,int hours) {

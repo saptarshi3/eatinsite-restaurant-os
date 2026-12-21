@@ -13,6 +13,16 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.beans.factory.annotation.Value;
 import java.util.*;
 import java.time.*;
+/**
+ * Authoritative bill lifecycle service covering bill previews, bill requests, discounts, reopening,
+ * manual counter payment recording, settlement with financial-year invoice numbering, and archived
+ * receipt retrieval.
+ *
+ * <p>All monetary figures are integer paise. Session-level {@code FOR UPDATE} locks serialize bill
+ * state changes and payment allocations. Waiters and kitchen staff cannot record payments; only
+ * administrators ({@code OWNER}/{@code MANAGER}) may apply discounts, reopen paid bills, or write
+ * off balances.
+ */
 @Service
 public class BillingService {
  private final com.infinitycorp.resto.loyalty.LoyaltyEarning loyalty;private final JdbcTemplate db;private final BillLedger ledger;private final TableService tables;private final SessionService sessions;private final ServiceRequestService requests;private final AuditService audit;private final ApplicationEventPublisher events;private final String base;private final FinancialHistory history;private final com.infinitycorp.resto.partner.ReservationDepositAdjustment deposits;
@@ -30,8 +40,10 @@ public class BillingService {
   events.publishEvent(new DomainEvent.TableChanged(g.restaurantId(),g.tableId()));return view(g.restaurantId(),id);
  }
  @Transactional
- public Bill requestStaff(AuthUser user,UUID id,Long discount){var g=staffSession(user,id);lock(g);
-  if(discount!=null){if(db.queryForObject("SELECT count(*) FROM loyalty_bill_redemption WHERE restaurant_id=? AND bill_id=?",Long.class,user.restaurantId(),id)>0)throw AppException.conflict("LOYALTY_DISCOUNT_LOCKED","Loyalty redemption discount cannot be overwritten");if(!user.isAdmin())throw AppException.forbidden("Discount requires manager approval");if(discount<0)throw new AppException(org.springframework.http.HttpStatus.BAD_REQUEST,"VALIDATION","Discount cannot be negative");if(db.update("UPDATE bill SET discount_paise=? WHERE id=? AND restaurant_id=? AND status='OPEN'",discount,id,user.restaurantId())!=1)throw AppException.conflict("BILL_LOCKED","Reopen unpaid bill before discount changes");audit.log(user,"BILL_DISCOUNT","bill",id.toString(),Map.of("paise",discount.toString()));}
+ public Bill requestStaff(AuthUser user,UUID id,Long discount){return requestStaff(user,id,discount,null);}
+ @Transactional
+ public Bill requestStaff(AuthUser user,UUID id,Long discount,String discountReason){var g=staffSession(user,id);lock(g);
+  if(discount!=null){if(db.queryForObject("SELECT count(*) FROM loyalty_bill_redemption WHERE restaurant_id=? AND bill_id=?",Long.class,user.restaurantId(),id)>0)throw AppException.conflict("LOYALTY_DISCOUNT_LOCKED","Loyalty redemption discount cannot be overwritten");if(!user.isAdmin())throw AppException.forbidden("Discount requires manager approval");if(discount<0)throw new AppException(org.springframework.http.HttpStatus.BAD_REQUEST,"VALIDATION","Discount cannot be negative");String trimmed=discountReason==null||discountReason.isBlank()?null:discountReason.trim();if(db.update("UPDATE bill SET discount_paise=?,discount_reason=? WHERE id=? AND restaurant_id=? AND status='OPEN'",discount,trimmed,id,user.restaurantId())!=1)throw AppException.conflict("BILL_LOCKED","Reopen unpaid bill before discount changes");var details=new LinkedHashMap<String,String>();details.put("paise",discount.toString());if(trimmed!=null)details.put("reason",trimmed);audit.log(user,"BILL_DISCOUNT","bill",id.toString(),details);}
   return request(g);
  }
  @Transactional
@@ -44,7 +56,9 @@ public class BillingService {
  }
  @Transactional
  public Paid record(AuthUser user,UUID id,String key,Manual r){return recordAllocated(user,id,key,r,null);}
- @Transactional public Paid recordAllocated(AuthUser user,UUID id,String key,Manual r,UUID share){var g=staffSession(user,id);lock(g);var b=db.queryForMap("SELECT * FROM bill WHERE id=? AND restaurant_id=? FOR UPDATE",id,user.restaurantId());
+ @Transactional public Paid recordAllocated(AuthUser user,UUID id,String key,Manual r,UUID share){
+  if(user.role()==Role.WAITER || user.role()==Role.KITCHEN)throw AppException.forbidden("Recording payments requires cashier or manager access");
+  var g=staffSession(user,id);lock(g);var b=db.queryForMap("SELECT * FROM bill WHERE id=? AND restaurant_id=? FOR UPDATE",id,user.restaurantId());
   if(key==null || key.length()<8 || key.length()>64)throw new AppException(org.springframework.http.HttpStatus.BAD_REQUEST,"IDEMPOTENCY_KEY","Valid Idempotency-Key required");
   var duplicate=db.query("SELECT id,method,amount_paise,share_id FROM payment WHERE bill_id=? AND restaurant_id=? AND idempotency_key=?",(row,n)->Map.of("id",row.getObject("id",UUID.class),"method",row.getString("method"),"amount",row.getLong("amount_paise")),id,user.restaurantId(),key);
   if(!duplicate.isEmpty()){var old=duplicate.getFirst();if(!old.get("method").equals(r.method().name()) || ((Long)old.get("amount")).longValue()!=r.amountPaise())throw AppException.conflict("IDEMPOTENCY_CONFLICT","Payment key was already used for another amount/method");if(!Objects.equals(db.queryForObject("SELECT share_id FROM payment WHERE id=?",UUID.class,old.get("id")),share))throw AppException.conflict("IDEMPOTENCY_CONFLICT","Payment belongs to another payer");return new Paid(payment(user.restaurantId(),(UUID)old.get("id")),view(user.restaurantId(),id));}
@@ -72,10 +86,28 @@ public class BillingService {
  private Bill view(UUID rid,UUID id){var rows=db.queryForList("SELECT * FROM bill WHERE id=? AND restaurant_id=?",id,rid);if(rows.isEmpty())throw AppException.notFound("Bill");var b=rows.getFirst();UUID sid=(UUID)b.get("session_id");var lines=ledger.charges(rid,sid);var groups=new BillCalculator().calculate(lines,0,0,0).taxes();long paid=succeeded(id,rid);
   var totals=new BillCalculator.Totals(number(b,"subtotal_paise"),number(b,"tax_paise"),number(b,"service_charge_paise"),number(b,"discount_paise"),number(b,"advance_adjustment_paise"),number(b,"round_off_paise"),number(b,"total_paise"),groups);
   var table=db.queryForMap("SELECT t.id,t.number FROM table_session s JOIN dining_table t ON t.id=s.table_id AND t.restaurant_id=s.restaurant_id WHERE s.id=? AND s.restaurant_id=?",sid,rid);
-  return new Bill(id,sid,(UUID)table.get("id"),((Number)table.get("number")).intValue(),b.get("status").toString(),(String)b.get("invoice_no"),b.get("paid_at")==null?null:((java.sql.Timestamp)b.get("paid_at")).toInstant(),paid,Math.max(0,totals.totalPaise()-paid),totals,lines,b.get("receipt_token")==null?null:base+"/receipt/"+b.get("receipt_token"));
+  return new Bill(id,sid,(UUID)table.get("id"),((Number)table.get("number")).intValue(),b.get("status").toString(),(String)b.get("invoice_no"),((java.sql.Timestamp)b.get("created_at")).toInstant(),b.get("paid_at")==null?null:((java.sql.Timestamp)b.get("paid_at")).toInstant(),paid,Math.max(0,totals.totalPaise()-paid),totals,lines,b.get("receipt_token")==null?null:base+"/receipt/"+b.get("receipt_token"),(String)b.get("discount_reason"));
  }
- public List<Payment> payments(AuthUser user,UUID id){staffSession(user,id);return db.query("SELECT id FROM payment WHERE bill_id=? AND restaurant_id=? ORDER BY created_at",(r,n)->r.getObject(1,UUID.class),id,user.restaurantId()).stream().map(pid->payment(user.restaurantId(),pid)).toList();}
- private Payment payment(UUID rid,UUID id){return db.query("SELECT * FROM payment WHERE id=? AND restaurant_id=?",(r,n)->new Payment(r.getObject("id",UUID.class),r.getObject("bill_id",UUID.class),r.getString("method"),r.getLong("amount_paise"),r.getString("status"),r.getString("reference"),r.getObject("recorded_by",UUID.class),r.getTimestamp("created_at").toInstant(),db.queryForObject("SELECT coalesce(sum(amount_paise),0) FROM payment_refund WHERE payment_id=? AND status=\'SUCCEEDED\'",Long.class,id),r.getBoolean("captured_unallocated")),id,rid).stream().findFirst().orElseThrow(()->AppException.notFound("Payment"));}
+ public List<Payment> payments(AuthUser user,UUID id){staffSession(user,id);return db.query(PAYMENT_SELECT+" WHERE p.bill_id=? AND p.restaurant_id=? ORDER BY p.created_at,p.id",BillingService::mapPayment,id,user.restaurantId());}
+
+ @Transactional(readOnly=true)
+ public List<Payment> paymentsForBills(AuthUser user,List<UUID> requested){
+  if(requested.size()>100 || requested.stream().anyMatch(Objects::isNull))throw new AppException(org.springframework.http.HttpStatus.BAD_REQUEST,"INVALID_BILL_IDS","Provide at most 100 valid bill IDs");
+  if(requested.isEmpty())return List.of();
+  var ids=new LinkedHashSet<>(requested);
+  var parameters=Map.of("rid",user.restaurantId(),"uid",user.userId(),"ids",ids);
+  var named=new org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate(db);
+  String scope=user.role()==Role.WAITER?" AND EXISTS(SELECT 1 FROM waiter_assignment a WHERE a.restaurant_id=b.restaurant_id AND a.table_id=s.table_id AND a.waiter_id=:uid AND a.valid_to IS NULL AND s.status<>'CLOSED')":"";
+  var visible=named.query("SELECT b.id FROM bill b JOIN table_session s ON s.id=b.session_id AND s.restaurant_id=b.restaurant_id WHERE b.restaurant_id=:rid AND b.id IN (:ids)"+scope,parameters,(r,n)->r.getObject(1,UUID.class));
+  if(visible.size()!=ids.size())throw AppException.notFound("Bill");
+  return named.query(PAYMENT_SELECT+" JOIN bill b ON b.id=p.bill_id AND b.restaurant_id=p.restaurant_id JOIN table_session s ON s.id=b.session_id AND s.restaurant_id=b.restaurant_id WHERE p.restaurant_id=:rid AND p.bill_id IN (:ids)"+scope+" ORDER BY p.created_at,p.id",parameters,BillingService::mapPayment);
+ }
+ private static final String PAYMENT_SELECT="SELECT p.*,coalesce(ref.refunded_paise,0) AS refunded_paise FROM payment p LEFT JOIN LATERAL (SELECT sum(r.amount_paise) AS refunded_paise FROM payment_refund r WHERE r.restaurant_id=p.restaurant_id AND r.payment_id=p.id AND r.status='SUCCEEDED') ref ON true";
+ private static Payment mapPayment(java.sql.ResultSet r,int row)throws java.sql.SQLException{
+  var paidAt=r.getTimestamp("paid_at");
+  return new Payment(r.getObject("id",UUID.class),r.getObject("bill_id",UUID.class),r.getString("method"),r.getLong("amount_paise"),r.getString("status"),r.getString("reference"),r.getObject("recorded_by",UUID.class),r.getTimestamp("created_at").toInstant(),paidAt==null?null:paidAt.toInstant(),r.getLong("refunded_paise"),r.getBoolean("captured_unallocated"));
+ }
+ private Payment payment(UUID rid,UUID id){return db.query(PAYMENT_SELECT+" WHERE p.id=? AND p.restaurant_id=?",BillingService::mapPayment,id,rid).stream().findFirst().orElseThrow(()->AppException.notFound("Payment"));}
  private long number(Map<String,Object> row,String field){return ((Number)row.get(field)).longValue();}
  private long succeeded(UUID bill,UUID rid){return db.queryForObject("SELECT coalesce(sum(amount_paise),0) FROM payment WHERE bill_id=? AND restaurant_id=? AND status IN ('SUCCEEDED','REFUNDED') AND captured_unallocated=false",Long.class,bill,rid);}
  private UUID billId(GuestSession g){return db.query("SELECT id FROM bill WHERE session_id=? AND restaurant_id=?",(r,n)->r.getObject(1,UUID.class),g.sessionId(),g.restaurantId()).stream().findFirst().orElseThrow(()->AppException.notFound("Bill"));}

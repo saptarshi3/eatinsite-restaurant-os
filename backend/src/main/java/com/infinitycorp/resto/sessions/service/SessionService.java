@@ -6,6 +6,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import java.util.*;
 import java.time.Instant;
+/**
+ * Manages table-session lifecycles for both public QR scans/joins and staff seating operations.
+ *
+ * <p>Occupied tables require a constant-time verified 6-character join code before issuing a
+ * guest token. Staff seating intentionally retires any prior browsing/reserved session and rotates
+ * the join code to establish a fresh credential boundary for the newly seated party.
+ */
 @Service
 public class SessionService {
  private final org.springframework.context.ApplicationEventPublisher events;
@@ -58,7 +65,24 @@ public class SessionService {
   String seatingJoinCode=joinCode();
   while(seatingJoinCode.equals(retiredJoinCode))seatingJoinCode=joinCode();
   sid=UUID.randomUUID();db.update("INSERT INTO table_session(id,restaurant_id,table_id,status,source,party_size,join_code,occupied_at) VALUES (?,?,?,?, 'WAITER',?,?,?)",sid,user.restaurantId(),table,hold?"RESERVED":"OCCUPIED",party,seatingJoinCode,hold?null:java.sql.Timestamp.from(Instant.now()));
-  events.publishEvent(new com.infinitycorp.resto.realtime.DomainEvent.TableChanged(user.restaurantId(),table));audit.log(user,"TABLE_SEATED","dining_table",table.toString(),Map.of());return state(new GuestSession(sid,table,user.restaurantId()));
+  events.publishEvent(new com.infinitycorp.resto.realtime.DomainEvent.TableChanged(user.restaurantId(),table));audit.log(user,"TABLE_SEATED","dining_table",table.toString(),Map.of("partySize",Integer.toString(party)));return state(new GuestSession(sid,table,user.restaurantId()));
+ }
+ @Transactional
+ public State updatePartySize(AuthUser user,UUID table,int party) {
+  if(user.role()==Role.CASHIER)throw AppException.forbidden("Updating party size requires waiter or manager");
+  if(party<1 || party>50)throw new AppException(org.springframework.http.HttpStatus.BAD_REQUEST,"INVALID_PARTY_SIZE","Party size must be between 1 and 50");
+  tables.access(user,table);tables.lock(user.restaurantId(),table);
+  var t=db.queryForMap("SELECT capacity FROM dining_table WHERE id=? AND restaurant_id=?",table,user.restaurantId());
+  int capacity=((Number)t.get("capacity")).intValue();
+  if(party>capacity)throw AppException.conflict("PARTY_EXCEEDS_CAPACITY","Party size ("+party+") exceeds table capacity ("+capacity+")");
+  var existing=db.queryForList("SELECT id,party_size FROM table_session WHERE table_id=? AND restaurant_id=? AND status<>'CLOSED' FOR UPDATE",table,user.restaurantId());
+  if(existing.isEmpty())throw AppException.conflict("NO_ACTIVE_SESSION","No active session to update");
+  UUID sid=(UUID)existing.getFirst().get("id");
+  Object oldParty=existing.getFirst().get("party_size");
+  db.update("UPDATE table_session SET party_size=?,version=version+1 WHERE id=? AND restaurant_id=?",party,sid,user.restaurantId());
+  events.publishEvent(new com.infinitycorp.resto.realtime.DomainEvent.TableChanged(user.restaurantId(),table));
+  audit.log(user,"PARTY_SIZE_UPDATED","table_session",sid.toString(),Map.of("oldPartySize",oldParty==null?"":oldParty.toString(),"newPartySize",Integer.toString(party)));
+  return state(new GuestSession(sid,table,user.restaurantId()));
  }
  @Transactional
  public void free(AuthUser user,UUID table,String reason) {

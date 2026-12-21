@@ -43,6 +43,8 @@ public class AppUser {
     public UUID getRestaurantId() { return restaurantId; }
     public String getRole() { return role; }
     public String getFullName() { return fullName; }
+    public String getEmail() { return email; }
+    public String getPhone() { return phone; }
     public String getPasswordHash() { return passwordHash; }
     public String getStatus() { return status; }
     public Integer getTokenVersion() { return tokenVersion; }

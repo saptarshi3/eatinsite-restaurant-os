@@ -1,0 +1,23 @@
+[
+  {
+    "requestedWidth": 390,
+    "requestedHeight": 844,
+    "clientHeight": 844,
+    "clientWidth": 390,
+    "scrollWidth": 390
+  },
+  {
+    "requestedWidth": 768,
+    "requestedHeight": 1024,
+    "clientHeight": 1024,
+    "clientWidth": 768,
+    "scrollWidth": 768
+  },
+  {
+    "requestedWidth": 1440,
+    "requestedHeight": 900,
+    "clientHeight": 900,
+    "clientWidth": 1440,
+    "scrollWidth": 1440
+  }
+]

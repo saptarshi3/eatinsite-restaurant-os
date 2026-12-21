@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-12-20T14:58:00Z",
+  "workspace": "C:\\Users\\sapta\\Desktop\\redesign",
+  "branch": "main",
+  "head": "0ac06aaa1ef619c67457442a86eb99812666b0ca",
+  "decision": "PARTIALLY READY — BLOCKED ITEMS REMAIN",
+  "readyForHumanReview": true,
+  "readyForMerge": false,
+  "checks": {
+    "typecheck": { "command": "npx tsc --noEmit", "status": "PASS", "exitCode": 0 },
+    "unitTests": { "command": "npm test", "status": "PASS", "exitCode": 0, "filesPassed": 11, "filesTotal": 11, "testsPassed": 87, "testsTotal": 87 },
+    "build": { "command": "npm run build", "status": "PASS", "exitCode": 0, "durationSeconds": 17.01, "entryChunk": "dist/assets/index-DH-JuCp0.js", "entryBytesKB": 350.51, "entryGzipKB": 100.03 },
+    "lint": { "command": "npm run lint", "status": "NOT_CONFIGURED" },
+    "playwrightViewports": { "status": "PASS", "totalChecks": 38, "overflowFailures": 0, "pageErrors": 0, "viewportsTested": 10 },
+    "distSecretLeakScan": {
+      "status": "PASS",
+      "AURE84": 0,
+      "Use 1234": 0,
+      "Demo OTP": 0,
+      "Development OTP": 0,
+      "Spring Boot": 0,
+      "Reset demo": 0,
+      "Local Demo Controls": 0,
+      "debug-overflow": 0,
+      "mockServerChunkExists": false
+    }
+  },
+  "security": {
+    "SEC-010": "FIXED AND VERIFIED",
+    "SEC-021": "BLOCKED",
+    "SEC-022": "BLOCKED",
+    "SEC-029": "PARTIALLY FIXED",
+    "SEC-037": "FIXED AND VERIFIED",
+    "SEC-038": "BLOCKED",
+    "SEC-039": "FIXED AND VERIFIED",
+    "SEC-054": "FIXED AND VERIFIED"
+  },
+  "preservation": {
+    "baselineFileCount": 249,
+    "srcFilesModified": 21,
+    "srcFilesAdded": 0,
+    "srcFilesDeleted": 0,
+    "backendModified": false,
+    "standaloneQrModified": false,
+    "phase0ReportOverwritten": false
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "errors": [],
+  "totalChecks": 38,
+  "overflowFailures": [],
+  "results": [
+    {
+      "viewport": "430x932",
+      "route": "/qr",
+      "overflow": false
+    },
+    {
+      "viewport": "430x932",
+      "route": "/qr/menu",
+      "overflow": false
+    },
+    {
+      "viewport": "430x932",
+      "route": "/qr/item/item-burrata-fig",
+      "overflow": false
+    },
+    {
+      "viewport": "430x932",
+      "route": "/qr/cart",
+      "overflow": false
+    },
+    {
+      "viewport": "430x932",
+      "route": "/waiter/requests",
+      "overflow": false
+    },
+    {
+      "viewport": "390x844",
+      "route": "/qr",
+      "overflow": false
+    },
+    {
+      "viewport": "390x844",
+      "route": "/qr/menu",
+      "overflow": false
+    },
+    {
+      "viewport": "390x844",
+      "route": "/qr/item/item-burrata-fig",
+      "overflow": false
+    },
+    {
+      "viewport": "390x844",
+      "route": "/qr/cart",
+      "overflow": false
+    },
+    {
+      "viewport": "390x844",
+      "route": "/waiter/requests",
+      "overflow": false
+    },
+    {
+      "viewport": "375x812",
+      "route": "/qr",
+      "overflow": false
+    },
+    {
+      "viewport": "375x812",
+      "route": "/qr/menu",
+      "overflow": false
+    },
+    {
+      "viewport": "375x812",
+      "route": "/qr/item/item-burrata-fig",
+      "overflow": false
+    },
+    {
+      "viewport": "375x812",
+      "route": "/qr/cart",
+      "overflow": false
+    },
+    {
+      "viewport": "375x812",
+      "route": "/waiter/requests",
+      "overflow": false
+    },
+    {
+      "viewport": "360x800",
+      "route": "/qr",
+      "overflow": false
+    },
+    {
+      "viewport": "360x800",
+      "route": "/qr/menu",
+      "overflow": false
+    },
+    {
+      "viewport": "360x800",
+      "route": "/qr/item/item-burrata-fig",
+      "overflow": false
+    },
+    {
+      "viewport": "360x800",
+      "route": "/qr/cart",
+      "overflow": false
+    },
+    {
+      "viewport": "360x800",
+      "route": "/waiter/requests",
+      "overflow": false
+    },
+    {
+      "viewport": "1440x900",
+      "route": "/owner/floor",
+      "overflow": false
+    },
+    {
+      "viewport": "1440x900",
+      "route": "/owner/billing",
+      "overflow": false
+    },
+    {
+      "viewport": "1440x900",
+      "route": "/kitchen/orders",
+      "overflow": false
+    },
+    {
+      "viewport": "1366x768",
+      "route": "/owner/floor",
+      "overflow": false
+    },
+    {
+      "viewport": "1366x768",
+      "route": "/owner/billing",
+      "overflow": false
+    },
+    {
+      "viewport": "1366x768",
+      "route": "/kitchen/orders",
+      "overflow": false
+    },
+    {
+      "viewport": "1280x800",
+      "route": "/owner/floor",
+      "overflow": false
+    },
+    {
+      "viewport": "1280x800",
+      "route": "/owner/billing",
+      "overflow": false
+    },
+    {
+      "viewport": "1280x800",
+      "route": "/kitchen/orders",
+      "overflow": false
+    },
+    {
+      "viewport": "1024x768",
+      "route": "/owner/floor",
+      "overflow": false
+    },
+    {
+      "viewport": "1024x768",
+      "route": "/owner/billing",
+      "overflow": false
+    },
+    {
+      "viewport": "1024x768",
+      "route": "/kitchen/orders",
+      "overflow": false
+    },
+    {
+      "viewport": "820x1180",
+      "route": "/owner/floor",
+      "overflow": false
+    },
+    {
+      "viewport": "820x1180",
+      "route": "/owner/billing",
+      "overflow": false
+    },
+    {
+      "viewport": "820x1180",
+      "route": "/kitchen/orders",
+      "overflow": false
+    },
+    {
+      "viewport": "768x1024",
+      "route": "/owner/floor",
+      "overflow": false
+    },
+    {
+      "viewport": "768x1024",
+      "route": "/owner/billing",
+      "overflow": false
+    },
+    {
+      "viewport": "768x1024",
+      "route": "/kitchen/orders",
+      "overflow": false
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "connectionLossResync": {
+    "statusBeforeOffline": "Order sync status: Live",
+    "statusWhileOffline": "Order sync status: Offline",
+    "statusAfterReconnect": "Order sync status: Live",
+    "resyncedReadyWithoutReload": true
+  },
+  "ambiguousOrderPostRetry": {
+    "attemptCount": 2,
+    "pendingBannerVisible": true,
+    "sameIdempotencyKey": true,
+    "samePayload": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "hasIdempotencyKey": true,
+        "idempotencyKeyLength": 36,
+        "bodyLength": 311
+      },
+      {
+        "attempt": 2,
+        "hasIdempotencyKey": true,
+        "idempotencyKeyLength": 36,
+        "bodyLength": 311
+      }
+    ],
+    "dbOrderCount": 1
+  }
+}

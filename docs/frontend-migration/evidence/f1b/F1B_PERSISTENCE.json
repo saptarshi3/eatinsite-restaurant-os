@@ -1,0 +1,116 @@
+{
+  "orders": [
+    {
+      "id": "28a3b2df-67a9-45e6-8726-546a8b73b2ff",
+      "sessionId": "1be31575-8ff4-4026-b868-1e45f0d395d7",
+      "tableId": "d323f119-bbf0-4e97-ab61-4bb748a6cd08",
+      "tableNumber": 1,
+      "batchNo": 1,
+      "status": "READY",
+      "placedBy": "CUSTOMER",
+      "placedAt": 1797860342.608563,
+      "estimatedReadyAt": 1797860942.737385,
+      "items": [
+        {
+          "id": "b8e77b10-950b-4b69-81d9-d1efe5126034",
+          "menuItemId": "347be8c3-ec4d-4ca7-a06f-a29c2d8df567",
+          "name": "Dish",
+          "unitPricePaise": 12345,
+          "taxRateBp": 500,
+          "qty": 2,
+          "status": "READY",
+          "notes": "No salt"
+        }
+      ]
+    }
+  ],
+  "payments": [
+    {
+      "id": "2af1e324-453b-49da-950c-00c89d215d41",
+      "status": "FAILED",
+      "method": "ONLINE",
+      "amount_paise": 25900,
+      "currency": "INR",
+      "review_reason": null
+    },
+    {
+      "id": "d94ce642-532f-416a-8f6d-4a64f8ca147d",
+      "status": "SUCCEEDED",
+      "method": "ONLINE",
+      "amount_paise": 25900,
+      "currency": "INR",
+      "review_reason": null
+    }
+  ],
+  "bill": {
+    "id": "dda323a3-c768-46e9-b87d-73084e345a4a",
+    "sessionId": "1be31575-8ff4-4026-b868-1e45f0d395d7",
+    "tableId": "d323f119-bbf0-4e97-ab61-4bb748a6cd08",
+    "tableNumber": 1,
+    "status": "PAID",
+    "invoiceNo": "INV/2026-27/000001",
+    "createdAt": 1797860342.608563,
+    "paidAt": 1797860670.311926,
+    "paidPaise": 25900,
+    "duePaise": 0,
+    "totals": {
+      "subtotalPaise": 24690,
+      "taxPaise": 1235,
+      "serviceChargePaise": 0,
+      "discountPaise": 0,
+      "advanceAdjustmentPaise": 0,
+      "roundOffPaise": -25,
+      "totalPaise": 25900,
+      "taxes": [
+        {
+          "rateBp": 500,
+          "taxPaise": 1235,
+          "cgstPaise": 617,
+          "sgstPaise": 618
+        }
+      ]
+    },
+    "lines": [
+      {
+        "id": "b8e77b10-950b-4b69-81d9-d1efe5126034",
+        "name": "Dish",
+        "unitPricePaise": 12345,
+        "qty": 2,
+        "taxRateBp": 500,
+        "pricesIncludeTax": false
+      }
+    ],
+    "discountReason": null
+  },
+  "kitchen": [
+    {
+      "id": "28a3b2df-67a9-45e6-8726-546a8b73b2ff",
+      "tableId": "d323f119-bbf0-4e97-ab61-4bb748a6cd08",
+      "tableNumber": 1,
+      "batchNo": 1,
+      "status": "READY",
+      "placedBy": "CUSTOMER",
+      "placedAt": 1797860342.608563,
+      "estimatedReadyAt": 1797860942.737385,
+      "totalItems": 1,
+      "readyItems": 1,
+      "pendingItems": 0,
+      "items": [
+        {
+          "id": "b8e77b10-950b-4b69-81d9-d1efe5126034",
+          "menuItemId": "347be8c3-ec4d-4ca7-a06f-a29c2d8df567",
+          "name": "Dish",
+          "qty": 2,
+          "status": "READY",
+          "notes": "No salt",
+          "acceptedAt": 1797860386.303434,
+          "preparingAt": 1797860403.091765,
+          "readyAt": 1797860425.119842,
+          "servedAt": null
+        }
+      ]
+    }
+  ],
+  "loyaltyAccounts": 0,
+  "crmAttributions": 0
+}

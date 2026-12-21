@@ -9,17 +9,29 @@ export type TableStatus =
   | "RESERVED"
   | "OUT_OF_SERVICE";
 
+export type FloorZone = string;
+
 export interface DiningTable {
   id: string; // Stable backend UUID in live mode
   label?: string;
+  sessionId?: string;
+  sessionStatus?: string;
+  section?: string | null;
   seats: number;
+  remainingSeats?: number | null;
+  floor?: FloorZone;
   status: TableStatus;
   waiterId: string | null;
   guests: number | null;
   seatedAt: number | null; // epoch ms when current status began
+  nextReservationId?: string | null;
+  nextReservationAt?: number | null;
+  nextReservationPartySize?: number | null;
+  nextReservationStatus?: string | null;
+  nextReservationGuestName?: string | null;
 }
 
-export type StaffRole = "owner" | "manager" | "waiter" | "cashier";
+export type StaffRole = "owner" | "manager" | "waiter" | "cashier" | "kitchen";
 export type StaffStatus = "ACTIVE" | "PENDING" | "REJECTED" | "SUSPENDED" | "INVITED";
 
 export interface User {
@@ -105,6 +117,7 @@ export interface CustomerOrder {
   id: number; // UI display key; API UUID is retained separately
   displayId?: string;
   apiId?: string;
+  sessionId?: string;
   tableId: string;
   waiterName: string;
   items: OrderItem[];
@@ -132,7 +145,7 @@ export interface CartLine {
   note?: string;
 }
 
-export type PaymentMethod = "UPI" | "Cash" | "Card" | "Split" | "Online";
+export type PaymentMethod = "UPI" | "Cash" | "Card" | "Split" | "Online" | "Unknown";
 export type BillStatus = "PENDING" | "PAID" | "VOID" | "WRITTEN_OFF";
 
 export interface BillDiscount {
@@ -163,13 +176,16 @@ export interface Bill {
   paymentReference?: string;
 }
 
+export type PaymentStatus = "PAID" | "PENDING" | "REFUNDED" | "FAILED";
+
 export interface Payment {
   id: string;
   billId: string;
   tableId: string;
   method: PaymentMethod;
+  sourceMethod?: string;
   amount: number;
-  status: "PAID" | "PENDING" | "REFUNDED" | "FAILED";
+  status: PaymentStatus;
   at: number;
   reference?: string;
 }
@@ -180,6 +196,7 @@ export type RequestStatus = "OPEN" | "ACKNOWLEDGED" | "RESOLVED" | "ESCALATED";
 export interface ServiceRequest {
   id: string;
   tableId: string;
+  tableLabel?: string;
   type: RequestType;
   message: string;
   at: number;

@@ -1,0 +1,45 @@
+{
+  "orderCountPersisted": 1,
+  "paymentCountPersisted": 2,
+  "payments": [
+    {
+      "status": "SUCCEEDED"
+    },
+    {
+      "status": "SUCCEEDED"
+    }
+  ],
+  "uiChecks": {
+    "payDisabledNoSelection": true,
+    "payerAPayButtonText": "Pay ₹170",
+    "payerASheetHasDue": true,
+    "payerAAmountOk": true,
+    "payerAOptionDisabledAfterCapture": false,
+    "payerBPayButtonText": "Pay ₹170",
+    "payerBSheetHasDue": true,
+    "checkSettledVisible": true,
+    "paymentAIdCaptured": true
+  },
+  "dbBill": {
+    "status": "PAID",
+    "totalPaise": 34000,
+    "duePaise": 0,
+    "hasReceiptUrl": true
+  },
+  "dbShares": [
+    {
+      "payerLabel": "Payer A",
+      "amountPaise": 17000,
+      "paidPaise": 17000,
+      "reservedPaise": 0
+    },
+    {
+      "payerLabel": "Payer B",
+      "amountPaise": 17000,
+      "paidPaise": 17000,
+      "reservedPaise": 0
+    }
+  ],
+  "loyaltyAccounts": 0,
+  "crmAttributions": 0
+}

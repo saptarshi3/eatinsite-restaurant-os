@@ -4,6 +4,7 @@
 **/target/
 **/node_modules/
 **/dist/
+.vite/
 tmp/
 *.log
 *.pem
