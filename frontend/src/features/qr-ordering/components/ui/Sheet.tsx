@@ -36,6 +36,10 @@ export function Sheet({
 }: SheetProps) {
   const dragControls = useDragControls();
   const prefersReducedMotion = useReducedMotion();
+  const portalContainer =
+    typeof document === 'undefined'
+      ? undefined
+      : (document.querySelector<HTMLElement>('.qr-app') ?? undefined);
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (!dismissible) return;
@@ -54,7 +58,7 @@ export function Sheet({
     >
       <AnimatePresence>
         {open && (
-          <Dialog.Portal forceMount>
+          <Dialog.Portal container={portalContainer} forceMount>
             <Dialog.Overlay asChild forceMount>
               <motion.div
                 variants={sheetBackdropVariants}

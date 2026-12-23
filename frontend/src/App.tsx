@@ -34,6 +34,9 @@ const Reports = lazy(() => import("@/pages/owner/Reports"));
 const Settings = lazy(() => import("@/pages/owner/Settings"));
 const CustomersPage = lazy(() => import("@/features/crm/CustomersPage"));
 const CustomerDetailPage = lazy(() => import("@/features/crm/CustomerDetailPage"));
+const CrmDemoAccessNotice = lazy(() =>
+  import("@/features/crm/CrmDemoAccessNotice").then((m) => ({ default: m.CrmDemoAccessNotice }))
+);
 
 const KitchenOrders = lazy(() => import("@/pages/kitchen/KitchenOrders"));
 const KitchenLive = lazy(() => import("@/features/phase2/KitchenLive"));
@@ -164,8 +167,11 @@ export default function App() {
           <Route path="billing" element={<Billing />} />
           <Route path="payments" element={<Payments />} />
           <Route path="reports" element={live ? <ReportsLive /> : <Reports />} />
-          <Route path="customers" element={<CustomersPage />} />
-          <Route path="customers/:id" element={<CustomerDetailPage />} />
+          <Route path="customers" element={live ? <CustomersPage /> : <CrmDemoAccessNotice />} />
+          <Route
+            path="customers/:id"
+            element={live ? <CustomerDetailPage /> : <CrmDemoAccessNotice />}
+          />
           <Route path="shifts" element={<ShiftManagement />} />
           <Route
             path="settings"
