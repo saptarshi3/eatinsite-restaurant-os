@@ -70,6 +70,8 @@ infinitycorp/
 
 ## Local Development Setup
 
+For step-by-step Windows instructions, see [fresh setup](docs/SETUP_FROM_SCRATCH.md), [using the components already installed](docs/USE_INSTALLED_COMPONENTS.md), and [restarting after setup](docs/RERUN_AFTER_SETUP.md).
+
 ### 1. Configure Environment Variables
 
 Copy `.env.example` to `.env` (gitignored) and populate strong local values for `DB_PASSWORD`, `REDIS_PASSWORD`, `RUSTFS_ACCESS_KEY`, `RUSTFS_SECRET_KEY`, and `RUSTFS_SSE_S3_MASTER_KEY`, plus the backend runtime/auth keys (`DB_RUNTIME_PASSWORD`, `DB_MIGRATION_USER`, `DB_MIGRATION_PASSWORD`, `JWT_ACCESS_SECRET`, `MFA_ENCRYPTION_KEY`). Never commit `.env` or secrets.
